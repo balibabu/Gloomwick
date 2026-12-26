@@ -45,8 +45,14 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+	var back: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_BACK
+	if back or event.is_action_pressed("pause"):
 		_pause_seen = Engine.get_process_frames()
+		_toggle_pause()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_toggle_pause()
 
 

@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/lamp.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://art/light.png" id="2_light"]
+
+[node name="Lamp" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -8)
+
+[node name="Light" type="PointLight2D" parent="."]
+enabled = false
+color = Color(1, 0.85, 0.55, 1)
+texture = ExtResource("2_light")
+texture_scale = 0.5
+
+[node name="Warning" type="AudioStreamPlayer" parent="."]
+volume_db = -8.0

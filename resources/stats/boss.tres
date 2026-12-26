@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+health = 30
+damage = 2
+speed = 55.0
+body_size = Vector2(24, 20)
+embers = 0
+oil_drop_chance = 0.0
+sprite_offset = Vector2(0, -21)
+slam_radius = 32.0
+slam_follow = 0.6
+slam_wait = 0.4
+ring_speed = 70.0
+ring_count = 8
+ring_windup = 0.6
+ring_gap = 0.5
+rest_time = 2.5
+chase_time = 4.0
+shroud_time = 4.0
+max_summons = 4

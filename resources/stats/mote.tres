@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+health = 1
+damage = 1
+speed = 35.0
+body_size = Vector2(10, 10)
+embers = 2
+oil_drop_chance = 0.2
+sprite_offset = Vector2(0, -12)
+crosses_water = true
+chase_extra = 24.0
+give_up_extra = 32.0
+wobble_speed = 20.0
+drift_min = 1.0
+drift_max = 2.0

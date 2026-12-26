@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+health = 3
+damage = 1
+speed = 45.0
+body_size = Vector2(16, 10)
+embers = 5
+oil_drop_chance = 0.4
+sprite_offset = Vector2(0, -12)
+aggro_range = 96.0
+stalk_distance = 56.0
+stalk_min = 1.5
+stalk_max = 2.5
+windup_time = 0.6
+aim_lock_before = 0.2
+charge_speed = 200.0
+charge_time = 0.45
+tired_time = 0.8
+dizzy_time = 1.5

@@ -32,6 +32,9 @@ func _ready() -> void:
 		_heart_textures.append(Frames.region(HEARTS_TEXTURE, Vector2i(HEART_SIZE, HEART_SIZE), 0, col))
 	if not Game.touch_controls_visible():
 		_embers_box.position.x += 20.0
+	else:
+		_dialogue.offset_top = 110.0
+		_dialogue.offset_right = 236.0
 	Game.embers_changed.connect(_on_embers_changed)
 	Game.prompt_changed.connect(_on_prompt_changed)
 	Game.district_entered.connect(_on_district_entered)
@@ -115,6 +118,9 @@ func _on_dialogue_timeout() -> void:
 
 
 func _on_district_entered(index: int) -> void:
+	_dialogue_timer.stop()
+	_dialogue.visible = false
+	_refresh_prompt()
 	_district_label.text = Districts.NAMES[clampi(index, 0, Districts.NAMES.size() - 1)].to_upper()
 	if _district_tween != null and _district_tween.is_valid():
 		_district_tween.kill()

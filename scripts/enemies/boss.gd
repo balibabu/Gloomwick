@@ -55,6 +55,16 @@ func _start_animation() -> String:
 	return "idle"
 
 
+func _setup() -> void:
+	var glow := PointLight2D.new()
+	glow.texture = preload("res://art/light.png")
+	glow.texture_scale = 0.3
+	glow.color = Color(0.6, 0.45, 0.95)
+	glow.energy = 0.55
+	glow.position = Vector2(0, -12)
+	add_child(glow)
+
+
 func _tick(delta: float) -> void:
 	if _shroud_timer > 0.0:
 		_shroud_timer = maxf(0.0, _shroud_timer - delta)

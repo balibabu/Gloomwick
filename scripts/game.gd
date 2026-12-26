@@ -49,6 +49,7 @@ var player: Player
 var main: Node
 var playing := false
 var touch_forced := false
+var touch_forced_off := false
 var volume := 1.0
 var _current_prompt := ""
 var _fade: ColorRect
@@ -65,6 +66,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--touch":
 			touch_forced = true
+		if arg == "--no-touch":
+			touch_forced_off = true
 
 
 func _process(delta: float) -> void:
@@ -306,13 +309,17 @@ func on_boss_health(current: int, maximum: int) -> void:
 func on_boss_died() -> void:
 	boss_removed.emit()
 	victory.emit()
+	play_sfx("bell")
+	await get_tree().create_timer(2.0).timeout
+	on_victory_screen()
 
 
 func on_victory_screen() -> void:
 	playing = false
 	SaveData.erase()
 	var stats := "Time %s   Deaths %d" % [format_time(play_time), deaths]
-	main.show_victory(stats)
+	if main != null:
+		main.show_victory(stats)
 
 
 func format_time(seconds: float) -> String:
@@ -342,6 +349,8 @@ func interact_name() -> String:
 
 
 func touch_controls_visible() -> bool:
+	if touch_forced_off:
+		return false
 	return touch_forced or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 
 

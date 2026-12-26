@@ -1,28 +1,26 @@
-extends SceneTree
+extends Node
 
 var out_dir := "docs/screenshots"
 var shot_index := 0
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.trim_prefix("--out=")
-		if arg == "--touch":
-			Game.touch_forced = true
 	call_deferred("_run")
 
 
 func shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	shot_index += 1
-	var image := root.get_texture().get_image()
+	var image := get_viewport().get_texture().get_image()
 	image.save_png("%s/%02d_%s.png" % [out_dir, shot_index, name])
 	print("shot %02d_%s" % [shot_index, name])
 
 
 func wait(seconds: float) -> void:
-	await create_timer(seconds).timeout
+	await get_tree().create_timer(seconds).timeout
 
 
 func world() -> DistrictBuilder:
@@ -34,21 +32,25 @@ func press(action: String) -> void:
 	event.action = action
 	event.pressed = true
 	Input.parse_input_event(event)
-	await process_frame
+	await get_tree().process_frame
 	var release := InputEventAction.new()
 	release.action = action
 	release.pressed = false
 	Input.parse_input_event(release)
-	await process_frame
+	await get_tree().process_frame
 
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
-	await process_frame
-	await wait(0.6)
+	var placeholder := Node.new()
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+	get_tree().change_scene_to_file("res://scenes/title.tscn")
+	await get_tree().process_frame
+	await wait(0.8)
 	await shot("title")
 	Game.new_game()
-	await wait(1.2)
+	await wait(1.5)
 	await shot("lantern_square")
 	world().maren.talk()
 	await wait(0.2)
@@ -56,7 +58,7 @@ func _run() -> void:
 	var player := Game.player
 	var lamp: Lamp = world().lamps[0]
 	player.global_position = lamp.global_position + Vector2(-12, 2)
-	await process_frame
+	await get_tree().process_frame
 	Input.action_press("interact")
 	await wait(0.9)
 	await shot("lighting_lamp")
@@ -75,6 +77,17 @@ func _run() -> void:
 	Game.embers = 37
 	Game.main.menus.close_all()
 	await wait(0.2)
+	Game.start_district(0, -1)
+	await wait(0.6)
+	player = Game.player
+	player.global_position = Vector2(360, 120)
+	await wait(0.45)
+	player.facing = Vector2.RIGHT
+	Input.action_press("attack")
+	await get_tree().process_frame
+	Input.action_release("attack")
+	await wait(0.1)
+	await shot("pole_swing")
 	Game.start_district(1, -1)
 	await wait(0.6)
 	player = Game.player
@@ -107,8 +120,10 @@ func _run() -> void:
 	player = Game.player
 	await shot("bell_tower")
 	player.global_position = Vector2(160, 80)
-	await wait(1.6)
-	await shot("boss_slam")
+	await wait(0.9)
+	await shot("boss_slam_shadow")
+	await wait(0.7)
+	await shot("boss_landed")
 	var boss = world().boss
 	boss.health = 10
 	await wait(2.0)
@@ -123,4 +138,4 @@ func _run() -> void:
 	player.take_damage(99, player.global_position + Vector2(6, 0))
 	await wait(0.4)
 	await shot("death")
-	quit(0)
+	get_tree().quit(0)

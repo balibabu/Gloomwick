@@ -582,6 +582,12 @@ func _test_full_game() -> void:
 	Game.start_district(4, -1)
 	await get_tree().process_frame
 	check(Game.player.world.boss != null, "tower loads with the boss")
+	SaveData.save_game({"version": 1})
+	Game.on_boss_died()
+	await frames(130)
+	check(main.get_node("Menus/Victory").visible and get_tree().paused, "victory screen after the bell")
+	check(not SaveData.has_save(), "victory erases the save")
+	main.get_node("Menus").close_all()
 	Game.start_district(0, 0)
 	await get_tree().process_frame
 	check_near(Game.player.global_position.x, lamp_x, 0.01, "respawn at the lamp after restart")

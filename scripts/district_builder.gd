@@ -177,6 +177,7 @@ func _spawn_entity(ch: String, cell: Vector2i) -> void:
 			lamps.append(lamp)
 		"G":
 			gate = GATE_SCENE.instantiate()
+			gate.district = index
 			gate.rotated = cell.x == 0 or cell.x == Districts.size(index).x - 1
 			gate.position = at
 			add_child(gate)

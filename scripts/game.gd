@@ -218,7 +218,8 @@ func on_main_ready(main_node: Node) -> void:
 func start_district(index: int, lamp_id: int) -> void:
 	district_index = index
 	playing = true
-	main.start_district(index, lamp_id)
+	if main != null:
+		main.start_district(index, lamp_id)
 	district_entered.emit(index)
 	save()
 

@@ -37,6 +37,7 @@ static func build_tileset() -> TileSet:
 	var source := TileSetAtlasSource.new()
 	source.texture = load("res://art/tiles.png")
 	source.texture_region_size = Vector2i(SIZE, SIZE)
+	tile_set.add_source(source, 0)
 	for y in 2:
 		for x in 10:
 			if Vector2i(x, y) != Vector2i(9, 1):
@@ -52,7 +53,6 @@ static func build_tileset() -> TileSet:
 		data.add_collision_polygon(1)
 		data.set_collision_polygon_points(1, 0, square)
 		data.y_sort_origin = 8
-	tile_set.add_source(source, 0)
 	return tile_set
 
 static func is_water(coords: Vector2i) -> bool:

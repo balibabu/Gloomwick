@@ -7,6 +7,7 @@ const TILESET_TEXTURE := preload("res://art/tiles.png")
 
 @export var rotated := false
 
+var district := -1
 var open := false
 var _closed_texture: AtlasTexture
 var _open_texture: AtlasTexture
@@ -22,7 +23,7 @@ func _ready() -> void:
 	if rotated:
 		sprite.rotation = PI / 2.0
 	zone.body_entered.connect(_on_body_entered)
-	set_open(Game.is_gate_open(Game.district_index), true)
+	set_open(Game.is_gate_open(district), true)
 
 
 func set_open(value: bool, silent: bool = false) -> void:

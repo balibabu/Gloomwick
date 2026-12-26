@@ -7,6 +7,11 @@ func _init() -> void:
 	light_time = 1.0
 
 
+func _enter_tree() -> void:
+	is_brazier = true
+	light_time = 1.0
+
+
 func _ready() -> void:
 	super()
 	var body := StaticBody2D.new()

@@ -26,7 +26,7 @@ const HURT_KNOCKBACK := 120.0
 const HURT_TIME := 0.2
 const INVULN_TIME := 1.0
 const HITBOX_SIZE := Vector2(20, 16)
-const HITBOX_REACH := 12.0
+const HITBOX_REACH := 14.0
 const INTERACT_RANGE := 20.0
 const OIL_DRAIN := 1.0
 const OIL_REFILL := 10.0
@@ -341,7 +341,10 @@ func _die() -> void:
 	Game.play_sfx("death")
 	died.emit()
 	await sprite.animation_finished
-	await get_tree().create_timer(0.5).timeout
+	if not is_inside_tree():
+		return
+	for i in 30:
+		await get_tree().physics_frame
 	Game.handle_death()
 
 

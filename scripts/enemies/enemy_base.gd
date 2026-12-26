@@ -186,7 +186,11 @@ func _die() -> void:
 	died.emit(self)
 	_play_death()
 	await sprite.animation_finished
-	await get_tree().create_timer(0.1).timeout
+	if not is_inside_tree():
+		queue_free()
+		return
+	for i in 6:
+		await get_tree().physics_frame
 	queue_free()
 
 

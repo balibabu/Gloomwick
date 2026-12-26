@@ -1,0 +1,93 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="2_stick"]
+[ext_resource type="Script" path="res://scripts/ui/touch_button.gd" id="3_button"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_script")
+
+[node name="Stick" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 144.0
+offset_bottom = 180.0
+mouse_filter = 0
+script = ExtResource("2_stick")
+
+[node name="Attack" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 272.0
+offset_top = 126.0
+offset_right = 304.0
+offset_bottom = 158.0
+mouse_filter = 0
+script = ExtResource("3_button")
+action = "attack"
+label = "POLE"
+radius = 16.0
+base_color = Color(0.26, 0.28, 0.4, 0.75)
+rim_color = Color(0.6, 0.62, 0.8, 0.9)
+
+[node name="Flare" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 237.0
+offset_top = 107.0
+offset_right = 263.0
+offset_bottom = 133.0
+mouse_filter = 0
+script = ExtResource("3_button")
+action = "flare"
+label = "FLARE"
+radius = 13.0
+base_color = Color(0.6, 0.35, 0.12, 0.75)
+rim_color = Color(1, 0.72, 0.3, 0.9)
+
+[node name="Dash" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 237.0
+offset_top = 147.0
+offset_right = 263.0
+offset_bottom = 173.0
+mouse_filter = 0
+script = ExtResource("3_button")
+action = "dash"
+label = "DASH"
+radius = 13.0
+base_color = Color(0.14, 0.4, 0.42, 0.75)
+rim_color = Color(0.45, 0.85, 0.85, 0.9)
+
+[node name="Use" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 288.0
+offset_top = 88.0
+offset_right = 312.0
+offset_bottom = 112.0
+mouse_filter = 0
+script = ExtResource("3_button")
+action = "interact"
+label = "USE"
+radius = 12.0
+base_color = Color(0.5, 0.42, 0.14, 0.75)
+rim_color = Color(0.95, 0.78, 0.35, 0.9)
+
+[node name="Pause" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 301.0
+offset_top = 3.0
+offset_right = 315.0
+offset_bottom = 17.0
+mouse_filter = 0
+script = ExtResource("3_button")
+action = "pause"
+label = ""
+radius = 7.0
+base_color = Color(0.2, 0.2, 0.3, 0.7)
+rim_color = Color(0.55, 0.55, 0.75, 0.9)
+draw_bars = true

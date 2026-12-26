@@ -1,0 +1,206 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menus.gd" id="1_script"]
+[ext_resource type="Theme" path="res://resources/ui_theme.tres" id="2_theme"]
+
+[node name="Menus" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_script")
+
+[node name="PauseMenu" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="PauseMenu/Center"]
+layout_mode = 2
+
+[node name="Items" type="VBoxContainer" parent="PauseMenu/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="PauseMenu/Center/Panel/Items"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.756863, 0.305882, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+text = "PAUSED"
+
+[node name="Resume" type="Button" parent="PauseMenu/Center/Panel/Items"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+text = "RESUME"
+
+[node name="Restart" type="Button" parent="PauseMenu/Center/Panel/Items"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+text = "RESTART AT LAMP"
+
+[node name="VolumeRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Items"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="PauseMenu/Center/Panel/Items/VolumeRow"]
+layout_mode = 2
+text = "VOLUME"
+
+[node name="Slider" type="HSlider" parent="PauseMenu/Center/Panel/Items/VolumeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 14)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="Quit" type="Button" parent="PauseMenu/Center/Panel/Items"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+text = "QUIT TO TITLE"
+
+[node name="UpgradeMenu" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="UpgradeMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="UpgradeMenu"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 312.0
+offset_bottom = 176.0
+
+[node name="Items" type="VBoxContainer" parent="UpgradeMenu/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="UpgradeMenu/Panel/Items"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="UpgradeMenu/Panel/Items/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.94902, 0.756863, 0.305882, 1)
+text = "RESTING AT THE LAMP"
+
+[node name="Embers" type="Label" parent="UpgradeMenu/Panel/Items/Header"]
+layout_mode = 2
+horizontal_alignment = 2
+text = "EMBERS 0"
+
+[node name="Rows" type="VBoxContainer" parent="UpgradeMenu/Panel/Items"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="LeaveRow" type="HBoxContainer" parent="UpgradeMenu/Panel/Items"]
+layout_mode = 2
+alignment = 1
+
+[node name="Leave" type="Button" parent="UpgradeMenu/Panel/Items/LeaveRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 16)
+text = "LEAVE"
+
+[node name="Victory" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Victory"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Victory"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Victory/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 0)
+
+[node name="Items" type="VBoxContainer" parent="Victory/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Victory/Center/Panel/Items"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.756863, 0.305882, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text = "VICTORY"
+
+[node name="Text" type="Label" parent="Victory/Center/Panel/Items"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "The great bell rings. For the first time in a year, Gloomwick gets a morning."
+
+[node name="Stats" type="Label" parent="Victory/Center/Panel/Items"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.878431, 0.541176, 1)
+horizontal_alignment = 1
+text = "TIME 00:00   DEATHS 0"
+
+[node name="Again" type="Button" parent="Victory/Center/Panel/Items"]
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(96, 16)
+text = "PLAY AGAIN"

@@ -162,12 +162,13 @@ def normalize_peak(samples, peak):
 def apply_edge_fades(samples, fade_seconds):
     fade_samples = min(sample_count(fade_seconds), len(samples) // 2)
     if fade_samples <= 0:
-        return
+        return samples
     last = len(samples) - 1
     for index in range(fade_samples):
         gain = index / fade_samples
         samples[index] *= gain
         samples[last - index] *= gain
+    return samples
 
 
 def loop_chunk(total_samples):
@@ -190,16 +191,16 @@ def wav_bytes(samples, extra_chunks=()):
 
 def build_swing():
     duration = 0.18
-    whoosh = noise(duration, attack=0.006, decay=0.09, release=0.03, lowpass_start=7000, lowpass_end=500, highpass_start=250, seed=11)
-    body = tone(duration, "sine", 700, slide=-1.3, slide_power=1.2, attack=0.004, decay=0.06, release=0.03, gain=0.25)
+    whoosh = noise(duration, attack=0.006, decay=0.14, sustain=0.3, release=0.03, lowpass_start=7000, lowpass_end=900, highpass_start=250, seed=11)
+    body = tone(duration, "sine", 700, slide=-1.3, slide_power=1.2, attack=0.004, decay=0.07, release=0.03, gain=0.4)
     return mix(duration, [(0.0, whoosh), (0.0, body)])
 
 
 def build_hit():
     duration = 0.12
-    blip = tone(duration, "square", 620, slide=-1.8, slide_power=0.6, attack=0.002, decay=0.035, release=0.02, lowpass=4500)
-    click = noise(0.05, attack=0.001, decay=0.012, release=0.008, lowpass_start=6000, seed=12, gain=0.9)
-    thud = tone(duration, "sine", 160, slide=-1.0, slide_power=0.8, attack=0.001, decay=0.04, release=0.02, gain=0.6)
+    blip = tone(duration, "square", 620, slide=-1.8, slide_power=0.8, attack=0.002, decay=0.05, sustain=0.15, release=0.02, lowpass=4500)
+    click = noise(0.05, attack=0.001, decay=0.018, release=0.008, lowpass_start=6000, seed=12, gain=0.9)
+    thud = tone(duration, "sine", 160, slide=-1.0, slide_power=0.8, attack=0.001, decay=0.04, release=0.02, gain=0.7)
     return mix(duration, [(0.0, blip), (0.0, click), (0.0, thud)])
 
 
@@ -238,8 +239,8 @@ def build_flare():
 
 def build_fizzle():
     duration = 0.2
-    puff = noise(duration, attack=0.004, decay=0.07, release=0.03, lowpass_start=2600, lowpass_end=350, hold_rate=8000, seed=15)
-    body = tone(duration, "sine", 220, slide=-1.2, slide_power=0.8, attack=0.003, decay=0.05, release=0.03, gain=0.35)
+    puff = noise(duration, attack=0.004, decay=0.12, sustain=0.15, release=0.03, lowpass_start=4000, lowpass_end=1200, hold_rate=8000, seed=15)
+    body = tone(duration, "sine", 220, slide=-1.2, slide_power=0.8, attack=0.003, decay=0.06, release=0.03, gain=0.7)
     return mix(duration, [(0.0, puff), (0.0, body)])
 
 
@@ -303,26 +304,26 @@ def build_rest():
 
 def build_buy():
     duration = 0.2
-    first = tone(0.08, "square", 987.77, attack=0.002, decay=0.05, release=0.02, lowpass=7000)
-    second = tone(0.13, "square", 1318.51, attack=0.002, decay=0.07, release=0.03, lowpass=7000)
+    first = tone(0.08, "square", 987.77, attack=0.002, decay=0.035, release=0.02, lowpass=7000)
+    second = tone(0.13, "square", 1318.51, attack=0.002, decay=0.055, release=0.03, lowpass=7000)
     return mix(duration, [(0.0, first), (0.07, second)])
 
 
 def build_gate():
     duration = 0.8
-    rumble = noise(0.6, attack=0.04, decay=0.25, sustain=0.6, release=0.04, lowpass_start=420, lowpass_end=140, tremolo=0.35, tremolo_rate=9, seed=19)
-    rumble_low = tone(0.6, "saw", 55, slide=-0.3, attack=0.04, decay=0.2, sustain=0.6, release=0.04, lowpass=300, tremolo=0.4, tremolo_rate=11, gain=0.5)
-    clunk = tone(0.25, "sine", 130, slide=-1.8, slide_power=0.6, attack=0.002, decay=0.08, release=0.05)
-    clunk_noise = noise(0.08, attack=0.001, decay=0.025, release=0.01, lowpass_start=1800, lowpass_end=300, seed=20, gain=0.8)
+    rumble = noise(0.6, attack=0.04, decay=0.25, sustain=0.6, release=0.04, lowpass_start=420, lowpass_end=140, tremolo=0.35, tremolo_rate=9, seed=19, gain=1.6)
+    rumble_low = tone(0.6, "saw", 55, slide=-0.3, attack=0.04, decay=0.2, sustain=0.6, release=0.04, lowpass=300, tremolo=0.4, tremolo_rate=11, gain=0.9)
+    clunk = tone(0.25, "sine", 130, slide=-1.8, slide_power=0.6, attack=0.002, decay=0.08, release=0.05, gain=0.9)
+    clunk_noise = noise(0.08, attack=0.001, decay=0.025, release=0.01, lowpass_start=1800, lowpass_end=300, seed=20, gain=0.6)
     return mix(duration, [(0.0, rumble), (0.0, rumble_low), (0.55, clunk), (0.55, clunk_noise)])
 
 
 def build_snuff_warning():
     duration = 0.6
     layers = []
-    for start, frequency in ((0.0, 293.66), (0.15, 233.08), (0.3, 293.66), (0.45, 233.08)):
-        layers.append((start, tone(0.11, "sine", frequency, attack=0.008, decay=0.3, sustain=0.6, release=0.012)))
-        layers.append((start, tone(0.11, "sine", frequency * 3, attack=0.008, decay=0.2, sustain=0.5, release=0.012, gain=0.15)))
+    for start, frequency in ((0.0, 293.66), (0.3, 233.08)):
+        layers.append((start, tone(0.12, "sine", frequency, attack=0.01, decay=0.2, sustain=0.5, release=0.02)))
+        layers.append((start, tone(0.12, "sine", frequency * 3, attack=0.01, decay=0.15, sustain=0.4, release=0.02, gain=0.15)))
     return mix(duration, layers)
 
 
@@ -351,9 +352,9 @@ def build_hound_charge():
 
 def build_slam():
     duration = 0.4
-    thud = tone(duration, "sine", 160, slide=-2.2, slide_power=0.7, attack=0.002, decay=0.13, release=0.06)
-    impact = noise(0.12, attack=0.001, decay=0.035, release=0.02, lowpass_start=2500, lowpass_end=200, seed=25, gain=0.9)
-    crack = noise(0.03, attack=0.001, decay=0.008, release=0.005, lowpass_start=8000, seed=26, gain=0.5)
+    thud = tone(duration, "sine", 200, slide=-1.7, slide_power=0.7, attack=0.002, decay=0.2, release=0.06)
+    impact = noise(0.12, attack=0.001, decay=0.05, release=0.02, lowpass_start=2500, lowpass_end=200, seed=25, gain=1.0)
+    crack = noise(0.03, attack=0.001, decay=0.008, release=0.005, lowpass_start=8000, seed=26, gain=0.7)
     return mix(duration, [(0.0, thud), (0.0, impact), (0.0, crack)])
 
 
@@ -368,16 +369,16 @@ def build_boss_roar():
 
 def build_summon():
     duration = 0.5
-    rise = tone(duration, "sine", 300, slide=2.4, slide_power=1.3, attack=0.05, decay=0.2, sustain=0.8, release=0.15, vibrato=0.05, vibrato_rate=7, tremolo=0.4, tremolo_rate=11)
-    rise_fifth = tone(duration, "triangle", 450, slide=2.4, slide_power=1.3, attack=0.05, decay=0.2, sustain=0.8, release=0.15, tremolo=0.5, tremolo_rate=13, gain=0.4)
-    shimmer = noise(duration, attack=0.1, decay=0.2, sustain=0.8, release=0.15, lowpass_start=3000, lowpass_end=8000, highpass_start=2000, tremolo=0.6, tremolo_rate=9, seed=28, gain=0.25)
+    rise = tone(duration, "sine", 300, slide=2.4, slide_power=1.3, attack=0.08, decay=0.2, sustain=0.7, release=0.2, vibrato=0.05, vibrato_rate=7, tremolo=0.4, tremolo_rate=11)
+    rise_fifth = tone(duration, "triangle", 450, slide=2.4, slide_power=1.3, attack=0.08, decay=0.2, sustain=0.7, release=0.2, tremolo=0.5, tremolo_rate=13, gain=0.4)
+    shimmer = noise(duration, attack=0.12, decay=0.2, sustain=0.7, release=0.2, lowpass_start=3000, lowpass_end=8000, highpass_start=2000, tremolo=0.6, tremolo_rate=9, seed=28, gain=0.25)
     return mix(duration, [(0.0, rise), (0.0, rise_fifth), (0.0, shimmer)])
 
 
 def build_bell():
     duration = 2.5
     prime = 392.0
-    partials = ((0.5, 0.55, 1.1), (1.0, 1.0, 0.85), (1.004, 0.4, 0.6), (1.2, 0.4, 0.55), (1.5, 0.3, 0.45), (2.0, 0.45, 0.35), (2.51, 0.18, 0.28), (3.0, 0.22, 0.22), (4.2, 0.1, 0.16), (5.4, 0.07, 0.12))
+    partials = ((0.5, 0.55, 1.1), (1.0, 1.0, 0.9), (1.004, 0.4, 0.6), (1.2, 0.5, 0.6), (1.5, 0.35, 0.5), (2.0, 0.55, 0.45), (2.51, 0.22, 0.3), (3.0, 0.3, 0.25), (4.2, 0.15, 0.18), (5.4, 0.08, 0.12))
     layers = [(0.0, tone(duration, "sine", prime * ratio, attack=0.002, decay=decay, release=0.25, gain=amplitude)) for ratio, amplitude, decay in partials]
     layers.append((0.0, noise(0.03, attack=0.001, decay=0.008, release=0.006, lowpass_start=7000, seed=31, gain=0.35)))
     return mix(duration, layers)
@@ -391,8 +392,8 @@ def build_menu_move():
 
 def build_menu_select():
     duration = 0.15
-    first = tone(0.07, "square", 880, attack=0.002, decay=0.04, release=0.015, lowpass=7000)
-    second = tone(0.09, "square", 1318.51, attack=0.002, decay=0.06, release=0.025, lowpass=7000)
+    first = tone(0.07, "square", 880, attack=0.002, decay=0.03, release=0.015, lowpass=7000)
+    second = tone(0.09, "square", 1318.51, attack=0.002, decay=0.045, release=0.025, lowpass=7000)
     return mix(duration, [(0.0, first), (0.06, second)])
 
 
@@ -407,7 +408,7 @@ EFFECTS = {
     "swing": (build_swing, SHORT_PEAK, 0.003, False),
     "hit": (build_hit, SHORT_PEAK, 0.003, False),
     "hurt": (build_hurt, DEFAULT_PEAK, 0.003, False),
-    "death": (build_death, DEFAULT_PEAK, 0.003, False),
+    "death": (build_death, 0.76, 0.003, False),
     "dash": (build_dash, SHORT_PEAK, 0.003, False),
     "flare": (build_flare, DEFAULT_PEAK, 0.003, False),
     "fizzle": (build_fizzle, SHORT_PEAK, 0.003, False),
@@ -417,32 +418,43 @@ EFFECTS = {
     "heart": (build_heart, DEFAULT_PEAK, 0.003, False),
     "lamp_lit": (build_lamp_lit, DEFAULT_PEAK, 0.003, False),
     "rest": (build_rest, DEFAULT_PEAK, 0.003, False),
-    "buy": (build_buy, SHORT_PEAK, 0.003, False),
+    "buy": (build_buy, 0.75, 0.003, False),
     "gate": (build_gate, DEFAULT_PEAK, 0.003, False),
-    "snuff_warning": (build_snuff_warning, DEFAULT_PEAK, 0.004, True),
+    "snuff_warning": (build_snuff_warning, 0.7, 0.004, True),
     "soot_throw": (build_soot_throw, SHORT_PEAK, 0.003, False),
     "hound_growl": (build_hound_growl, DEFAULT_PEAK, 0.003, False),
-    "hound_charge": (build_hound_charge, DEFAULT_PEAK, 0.003, False),
+    "hound_charge": (build_hound_charge, SHORT_PEAK, 0.003, False),
     "slam": (build_slam, HEAVY_PEAK, 0.004, False),
     "boss_roar": (build_boss_roar, DEFAULT_PEAK, 0.003, False),
-    "summon": (build_summon, DEFAULT_PEAK, 0.003, False),
+    "summon": (build_summon, 0.72, 0.003, False),
     "bell": (build_bell, HEAVY_PEAK, 0.005, False),
-    "menu_move": (build_menu_move, SHORT_PEAK, 0.003, False),
-    "menu_select": (build_menu_select, SHORT_PEAK, 0.003, False),
+    "menu_move": (build_menu_move, DEFAULT_PEAK, 0.003, False),
+    "menu_select": (build_menu_select, 0.75, 0.003, False),
     "maren_talk": (build_maren_talk, SHORT_PEAK, 0.003, False),
 }
 
 
 def render(name, builder, peak, fade_seconds, loop):
-    samples = remove_dc_offset(builder())
+    samples = apply_edge_fades(remove_dc_offset(builder()), fade_seconds)
     samples = normalize_peak(samples, peak)
-    apply_edge_fades(samples, fade_seconds)
     extra_chunks = (loop_chunk(len(samples)),) if loop else ()
     (OUTPUT_DIR / (name + ".wav")).write_bytes(wav_bytes(samples, extra_chunks))
 
 
 def dbfs(rms):
     return -120.0 if rms <= 0.0 else 20.0 * math.log10(rms)
+
+
+def loudest_window_rms(values, window_seconds=0.3):
+    window = min(len(values), sample_count(window_seconds))
+    if window <= 0:
+        return 0.0
+    running = sum(value * value for value in values[:window])
+    best = running
+    for index in range(window, len(values)):
+        running += values[index] * values[index] - values[index - window] * values[index - window]
+        best = max(best, running)
+    return math.sqrt(best / window)
 
 
 def verify(name, loop):
@@ -456,6 +468,8 @@ def verify(name, loop):
     values = [frame[0] / 32767.0 for frame in struct.iter_unpack("<h", raw)]
     peak = max((abs(value) for value in values), default=0.0)
     rms = math.sqrt(sum(value * value for value in values) / len(values))
+    loud = loudest_window_rms(values)
+    dc = sum(values) / len(values)
     duration = frames / rate
     start = values[0] if values else 0.0
     end = values[-1] if values else 0.0
@@ -466,20 +480,25 @@ def verify(name, loop):
         problems.append("loop seam is not silent")
     if peak > 1.0:
         problems.append("clipping")
-    print("%-14s %6.3f s  peak %.3f  rms %.3f (%5.1f dBFS)  start %+.4f  end %+.4f  %s" % (name, duration, peak, rms, dbfs(rms), start, end, "OK" if not problems else "PROBLEM: " + "; ".join(problems)))
+    if abs(dc) > 0.002:
+        problems.append("dc offset %+.4f" % dc)
+    print("%-14s %6.3f s  peak %.3f  rms %.3f (%5.1f dBFS)  loudest 300 ms %5.1f dBFS  dc %+.4f  start %+.4f  end %+.4f  %s" % (name, duration, peak, rms, dbfs(rms), dbfs(loud), dc, start, end, "OK" if not problems else "PROBLEM: " + "; ".join(problems)))
     return problems
 
 
 def check_directory(expected_names):
     present = sorted(path.name for path in OUTPUT_DIR.iterdir())
     missing = sorted(set(expected_names) - set(present))
-    unexpected = sorted(set(present) - set(expected_names))
+    stray_wavs = sorted(name for name in present if name.endswith(".wav") and name not in expected_names)
+    foreign = sorted(name for name in present if not name.endswith(".wav"))
     for name in missing:
         print("missing file: " + name)
-    for name in unexpected:
-        print("unexpected file in audio/: " + name)
-    print("audio/ holds %d files (%d expected)" % (len(present), len(expected_names)))
-    return missing + unexpected
+    for name in stray_wavs:
+        print("unexpected wav in audio/: " + name)
+    for name in foreign:
+        print("note: audio/%s was not created by this script" % name)
+    print("audio/ holds %d wav files (%d expected) plus %d other files" % (len(present) - len(foreign), len(expected_names), len(foreign)))
+    return missing + stray_wavs
 
 
 def main():

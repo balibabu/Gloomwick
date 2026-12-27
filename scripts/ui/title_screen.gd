@@ -32,6 +32,8 @@ func _ready() -> void:
 	_quit.pressed.connect(_on_quit)
 	_how_to = HOW_TO_SCENE.instantiate()
 	add_child(_how_to)
+	resized.connect(_center_decor)
+	_center_decor()
 	_how_to.closed.connect(_how_to_button.grab_focus)
 	_confirm = CONFIRM_SCENE.instantiate()
 	add_child(_confirm)
@@ -41,6 +43,12 @@ func _ready() -> void:
 	var tween := create_tween().set_loops()
 	tween.tween_property(_glow, "modulate:a", GLOW_MAX, GLOW_PERIOD).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_glow, "modulate:a", GLOW_MIN, GLOW_PERIOD).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _center_decor() -> void:
+	var center := Vector2(size.x / 2.0, 84.0)
+	_lamp.position = center
+	_glow.position = center
 
 
 func _on_new_game() -> void:

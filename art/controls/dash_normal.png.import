@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnn3do253jw0t"
-path="res://.godot/imported/button_icons.png-dcee9f30762618272b23c2df3db9b549.ctex"
+uid="uid://bie42ghp4wl52"
+path="res://.godot/imported/dash_normal.png-f5302c23212b15f6bfc2bbee3b854aea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/button_icons.png"
-dest_files=["res://.godot/imported/button_icons.png-dcee9f30762618272b23c2df3db9b549.ctex"]
+source_file="res://art/controls/dash_normal.png"
+dest_files=["res://.godot/imported/dash_normal.png-f5302c23212b15f6bfc2bbee3b854aea.ctex"]
 
 [params]
 

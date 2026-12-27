@@ -1,25 +1,21 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="2_stick"]
-[ext_resource type="Script" path="res://scripts/ui/touch_button.gd" id="3_button"]
-[ext_resource type="Texture2D" path="res://art/button_icons.png" id="4_icons"]
-
-[sub_resource type="AtlasTexture" id="icon_pole"]
-atlas = ExtResource("4_icons")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="icon_flare"]
-atlas = ExtResource("4_icons")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="icon_dash"]
-atlas = ExtResource("4_icons")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="icon_use"]
-atlas = ExtResource("4_icons")
-region = Rect2(48, 0, 16, 16)
+[ext_resource type="Texture2D" path="res://art/controls/swing_normal.png" id="3_swing"]
+[ext_resource type="Texture2D" path="res://art/controls/swing_pressed.png" id="4_swing_p"]
+[ext_resource type="Texture2D" path="res://art/controls/swing_disabled.png" id="5_swing_d"]
+[ext_resource type="Texture2D" path="res://art/controls/dash_normal.png" id="6_dash"]
+[ext_resource type="Texture2D" path="res://art/controls/dash_pressed.png" id="7_dash_p"]
+[ext_resource type="Texture2D" path="res://art/controls/dash_disabled.png" id="8_dash_d"]
+[ext_resource type="Texture2D" path="res://art/controls/flare_normal.png" id="9_flare"]
+[ext_resource type="Texture2D" path="res://art/controls/flare_pressed.png" id="10_flare_p"]
+[ext_resource type="Texture2D" path="res://art/controls/flare_disabled.png" id="11_flare_d"]
+[ext_resource type="Texture2D" path="res://art/controls/use_normal.png" id="12_use"]
+[ext_resource type="Texture2D" path="res://art/controls/use_pressed.png" id="13_use_p"]
+[ext_resource type="Texture2D" path="res://art/controls/use_disabled.png" id="14_use_d"]
+[ext_resource type="Texture2D" path="res://art/controls/pause.png" id="15_pause"]
+[ext_resource type="Script" path="res://scripts/ui/touch_action_button.gd" id="16_button"]
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 5
@@ -27,88 +23,122 @@ script = ExtResource("1_script")
 
 [node name="Stick" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 144.0
-offset_bottom = 180.0
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -66.0
+offset_right = 64.0
+offset_bottom = -6.0
+grow_vertical = 0
 mouse_filter = 0
 script = ExtResource("2_stick")
 
-[node name="Attack" type="Control" parent="."]
+[node name="Swing" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 0
-offset_left = 272.0
-offset_top = 126.0
-offset_right = 304.0
-offset_bottom = 158.0
-mouse_filter = 0
-script = ExtResource("3_button")
-action = "attack"
-label = "POLE"
-icon = SubResource("icon_pole")
-radius = 16.0
-base_color = Color(0.26, 0.28, 0.4, 0.75)
-rim_color = Color(0.6, 0.62, 0.8, 0.9)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_top = -30.0
+offset_right = -22.0
+offset_bottom = -30.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
 
-[node name="Flare" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 237.0
-offset_top = 107.0
-offset_right = 263.0
-offset_bottom = 133.0
-mouse_filter = 0
-script = ExtResource("3_button")
-action = "flare"
-label = "FLARE"
-icon = SubResource("icon_flare")
-radius = 13.0
-base_color = Color(0.6, 0.35, 0.12, 0.75)
-rim_color = Color(1, 0.72, 0.3, 0.9)
+[node name="Button" type="TouchScreenButton" parent="Swing"]
+script = ExtResource("16_button")
+position = Vector2(-18, -18)
+action = "attack"
+texture_normal = ExtResource("3_swing")
+texture_pressed = ExtResource("4_swing_p")
+texture_disabled = ExtResource("5_swing_d")
 
 [node name="Dash" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 0
-offset_left = 237.0
-offset_top = 147.0
-offset_right = 263.0
-offset_bottom = 173.0
-mouse_filter = 0
-script = ExtResource("3_button")
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -60.0
+offset_top = -22.0
+offset_right = -60.0
+offset_bottom = -22.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Button" type="TouchScreenButton" parent="Dash"]
+script = ExtResource("16_button")
+position = Vector2(-14, -14)
 action = "dash"
-label = "DASH"
-icon = SubResource("icon_dash")
-radius = 13.0
-base_color = Color(0.14, 0.4, 0.42, 0.75)
-rim_color = Color(0.45, 0.85, 0.85, 0.9)
+texture_normal = ExtResource("6_dash")
+texture_pressed = ExtResource("7_dash_p")
+texture_disabled = ExtResource("8_dash_d")
+
+[node name="Flare" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -68.0
+offset_right = -20.0
+offset_bottom = -68.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Button" type="TouchScreenButton" parent="Flare"]
+script = ExtResource("16_button")
+position = Vector2(-14, -14)
+action = "flare"
+texture_normal = ExtResource("9_flare")
+texture_pressed = ExtResource("10_flare_p")
+texture_disabled = ExtResource("11_flare_d")
 
 [node name="Use" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 0
-offset_left = 288.0
-offset_top = 88.0
-offset_right = 312.0
-offset_bottom = 112.0
-mouse_filter = 0
-script = ExtResource("3_button")
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -56.0
+offset_top = -60.0
+offset_right = -56.0
+offset_bottom = -60.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Button" type="TouchScreenButton" parent="Use"]
+script = ExtResource("16_button")
+position = Vector2(-14, -14)
 action = "interact"
-label = "USE"
-icon = SubResource("icon_use")
-radius = 12.0
-base_color = Color(0.5, 0.42, 0.14, 0.75)
-rim_color = Color(0.95, 0.78, 0.35, 0.9)
+texture_normal = ExtResource("12_use")
+texture_pressed = ExtResource("13_use_p")
+texture_disabled = ExtResource("14_use_d")
 
 [node name="Pause" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 0
-offset_left = 301.0
-offset_top = 3.0
-offset_right = 315.0
-offset_bottom = 17.0
-mouse_filter = 0
-script = ExtResource("3_button")
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -14.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = 12.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Button" type="TouchScreenButton" parent="Pause"]
+position = Vector2(-8, -8)
 action = "pause"
-label = ""
-radius = 7.0
-base_color = Color(0.2, 0.2, 0.3, 0.7)
-rim_color = Color(0.55, 0.55, 0.75, 0.9)
-draw_bars = true
+texture_normal = ExtResource("15_pause")

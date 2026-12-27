@@ -417,6 +417,10 @@ func _test_hound() -> void:
 	check(hound.hstate != Hound.HState.IDLE, "hound is hunting (%d)" % hound.hstate)
 	check(hound.hstate in [Hound.HState.CHARGE, Hound.HState.TIRED, Hound.HState.WINDUP, Hound.HState.STALK, Hound.HState.DIZZY], "hound cycles states")
 	check(hound.stats.health == 3 and hound.stats.charge_speed == 200.0, "hound stats from resource")
+	for i in 120:
+		if hound.hstate != Hound.HState.CHARGE:
+			break
+		await frames(1)
 	hound.take_damage(1, hound.global_position + Vector2(10, 0), "pole")
 	check(hound.knock_timer > 0.0, "hound knocked back when not charging")
 	hound.global_position = Vector2(200, 100)
@@ -607,7 +611,39 @@ func _test_full_game() -> void:
 	check(Game.player != first_player and Game.player != null, "district reloaded with a fresh player")
 	check(Game.deaths == 1 and Game.embers == 4, "death halves embers and counts (deaths=%d embers=%d playing=%s)" % [Game.deaths, Game.embers, Game.playing])
 	check(Game.player.health == Game.max_health(), "respawn with full health")
+	var controls: CanvasLayer = main.get_node("TouchControls")
+	var use_button: TouchScreenButton = controls.get_node("Use/Button")
+	var flare_button: TouchScreenButton = controls.get_node("Flare/Button")
+	var dash_button: TouchScreenButton = controls.get_node("Dash/Button")
+	Game.touch_forced = true
 	var lamp: Lamp = main.get_node("World").lamps[0]
+	check(not use_button.visible, "Use button hidden with nothing in reach")
+	Game.player.global_position = lamp.global_position
+	await frames(2)
+	check(use_button.visible and Game.player.interactable and Game.current_prompt() == "HOLD TO LIGHT", "Use button appears at an unlit lamp with the touch wording (%s)" % Game.current_prompt())
+	Game.player.oil = 20.0
+	Game.player.oil_changed.emit(Game.player.oil, Game.max_oil())
+	check(flare_button.disabled, "Flare is disabled under 25 oil")
+	Game.player.oil = 100.0
+	Game.player.oil_changed.emit(Game.player.oil, Game.max_oil())
+	Game.player.dash_cooldown = 0.5
+	await frames(3)
+	check(dash_button.disabled and not flare_button.disabled, "Dash is disabled while it cools down")
+	Game.player.dash_cooldown = 0.0
+	await frames(3)
+	check(not dash_button.disabled, "Dash comes back when ready")
+	var enemy: Enemy = Game.player.world.enemies[0]
+	enemy.global_position = Game.player.global_position + Vector2(24, 0)
+	Game.player._set_facing(Vector2.UP)
+	Game.player._start_attack()
+	check(Game.player.facing == Vector2.RIGHT, "swing turns toward the nearest enemy within 32 px")
+	Game.player.state = Player.State.IDLE
+	enemy.global_position = Game.player.global_position + Vector2(0, 40)
+	Game.player._set_facing(Vector2.LEFT)
+	Game.player._start_attack()
+	check(Game.player.facing == Vector2.LEFT, "swing keeps its facing when nothing is within 32 px")
+	Game.player.state = Player.State.IDLE
+	Game.touch_forced = false
 	var lamp_x: float = lamp.global_position.x
 	Game.player.global_position = lamp.global_position
 	Game.rest(lamp)

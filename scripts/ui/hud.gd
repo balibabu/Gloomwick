@@ -37,8 +37,9 @@ func _ready() -> void:
 	if not Game.touch_controls_visible():
 		_embers_box.position.x += 20.0
 	else:
-		_dialogue.offset_top = 110.0
-		_dialogue.offset_right = 236.0
+		_dialogue.offset_top = -8.0
+		_dialogue.offset_right = 76.0
+		_dialogue.offset_bottom = 28.0
 	Game.embers_changed.connect(_on_embers_changed)
 	Game.prompt_changed.connect(_on_prompt_changed)
 	Game.district_entered.connect(_on_district_entered)

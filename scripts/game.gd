@@ -21,7 +21,7 @@ const SETTINGS_PATH := "user://settings.cfg"
 
 const MAREN_LINES: Array[String] = [
 	"You're the new lamplighter? You're shorter than the last one.",
-	"Hold E at that lamp. Fog respects nothing but light.",
+	"Hold %s at that lamp. Fog respects nothing but light.",
 	"Walk in the dark and your oil burns. Watch the bar.",
 ]
 const MAREN_AFTER_LAMP := "There, the gate's open. Light them all, and don't let anything blow them out."
@@ -333,6 +333,8 @@ func format_time(seconds: float) -> String:
 func next_maren_line() -> String:
 	var line: String = MAREN_LINES[maren_line % MAREN_LINES.size()]
 	maren_line += 1
+	if line.contains("%s"):
+		return line % interact_name()
 	return line
 
 
@@ -349,6 +351,14 @@ func show_prompt(text: String) -> void:
 
 func interact_name() -> String:
 	return "USE" if touch_controls_visible() else "E"
+
+
+func current_prompt() -> String:
+	return _current_prompt
+
+
+func prompt_text(touch_text: String, key_text: String) -> String:
+	return touch_text if touch_controls_visible() else key_text
 
 
 func touch_controls_visible() -> bool:

@@ -3,7 +3,8 @@ extends CharacterBody2D
 
 signal health_changed(current: int, maximum: int)
 signal oil_changed(current: float, maximum: float)
-signal flare_cooldown_changed(ratio: float)
+signal cooldowns_changed
+signal interactable_changed(available: bool)
 signal died
 
 enum State { IDLE, MOVE, ATTACK, DASH, LIGHTING, HURT, DEAD }
@@ -14,6 +15,7 @@ const DASH_TIME := 0.15
 const DASH_COOLDOWN := 0.6
 const WINDUP := 0.08
 const HITTING := 0.12
+const AUTO_AIM_RANGE := 32.0
 const RECOVERY := 0.15
 const SWING_KNOCKBACK := 100.0
 const SWING_KNOCKBACK_TIME := 0.15
@@ -47,7 +49,9 @@ var world: DistrictBuilder
 var flare_cooldown := 0.0
 var dash_cooldown := 0.0
 var invulnerable := 0.0
+var interactable := false
 var _state_time := 0.0
+var _cooling := -1
 var _swing_hits: Array[Enemy] = []
 var _dash_dir := Vector2.DOWN
 var _knockback := Vector2.ZERO
@@ -122,7 +126,10 @@ func _tick_timers(delta: float) -> void:
 	flare_cooldown = maxf(0.0, flare_cooldown - delta)
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
 	invulnerable = maxf(0.0, invulnerable - delta)
-	flare_cooldown_changed.emit(1.0 - flare_cooldown / FLARE_COOLDOWN)
+	var cooling := (1 if flare_cooldown > 0.0 else 0) | (2 if dash_cooldown > 0.0 else 0)
+	if cooling != _cooling:
+		_cooling = cooling
+		cooldowns_changed.emit()
 
 
 func _move_input() -> Vector2:
@@ -188,9 +195,26 @@ func _start_attack() -> void:
 	_state_time = 0.0
 	velocity = Vector2.ZERO
 	_swing_hits.clear()
+	_aim_at_nearest()
 	_play("swing_" + _facing_name())
 	_position_hitbox()
 	Game.play_sfx("swing", randf_range(0.95, 1.05))
+
+
+func _aim_at_nearest() -> void:
+	if world == null or not Game.touch_controls_visible():
+		return
+	var best: Node2D = null
+	var best_distance := AUTO_AIM_RANGE
+	for enemy in world.enemies:
+		if not is_instance_valid(enemy) or enemy.dead:
+			continue
+		var distance := global_position.distance_to(enemy.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			best = enemy
+	if best != null:
+		_set_facing(best.global_position - global_position)
 
 
 func _position_hitbox() -> void:
@@ -426,18 +450,22 @@ func _lamp_in_range() -> Lamp:
 
 
 func _update_prompt() -> void:
+	var lamp := _lamp_in_range()
+	var maren: Maren = world.maren if world != null else null
+	var maren_near: bool = maren != null and global_position.distance_to(maren.global_position) <= INTERACT_RANGE + 4.0
+	var near := lamp != null or maren_near
+	if near != interactable:
+		interactable = near
+		interactable_changed.emit(near)
 	var text := ""
 	if state == State.IDLE or state == State.MOVE:
-		var lamp := _lamp_in_range()
 		if lamp != null:
 			if lamp.lit:
-				text = "PRESS %s TO REST" % Game.interact_name()
+				text = Game.prompt_text("TAP TO REST", "PRESS E TO REST")
 			elif lamp.is_brazier:
-				text = "HOLD %s TO RELIGHT" % Game.interact_name()
+				text = Game.prompt_text("HOLD TO RELIGHT", "HOLD E TO RELIGHT")
 			else:
-				text = "HOLD %s TO LIGHT" % Game.interact_name()
-		else:
-			var maren: Maren = world.maren if world != null else null
-			if maren != null and global_position.distance_to(maren.global_position) <= INTERACT_RANGE + 4.0:
-				text = "PRESS %s TO TALK" % Game.interact_name()
+				text = Game.prompt_text("HOLD TO LIGHT", "HOLD E TO LIGHT")
+		elif maren_near:
+			text = Game.prompt_text("TAP TO TALK", "PRESS E TO TALK")
 	Game.show_prompt(text)

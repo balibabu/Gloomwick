@@ -42,16 +42,16 @@ DISPLAY=:99 godot --path . --display-driver x11 --rendering-driver opengl3 --res
 
 Reference sets live in `docs/screenshots/desktop`, `docs/screenshots/touch` and `docs/screenshots/wide` (a 20:9 phone, so a 400×180 viewport); the original map pictures are in `docs/maps`.
 
-## Android build
+## Android build (phone APK)
 
-Requirements: Godot 4.7 export templates for Android, an Android SDK, a JDK, and a keystore. The paths are configured in Godot's editor settings; the release keystore in `export_presets.cfg` currently points at the debug keystore (`~/.android/debug.keystore`, user `androiddebugkey`, password `android`), so the APK is debug-signed. Replace those three lines with a real release keystore before publishing.
+Requirements: Godot 4.7 export templates for Android, an Android SDK with build-tools, and a JDK. The paths are configured in Godot's editor settings. The `Android APK` preset is the plain exporter: it builds `arm64-v8a` and `armeabi-v7a` into one APK (package `com.gloomwick.game`, immersive mode, landscape), debug-signed with `~/.android/debug.keystore` (user `androiddebugkey`, password `android`, credentials in `export_presets.cfg`), so it installs straight over an earlier test build. That is the build to hand to a phone.
 
 ```sh
 godot --headless --path . --import
-godot --headless --path . --export-release "Android" build/gloomwick-1.1.1.apk
+godot --headless --path . --export-release "Android APK" build/gloomwick-1.2.0.apk
 ```
 
-The APK filename carries the version (`build/gloomwick-<version>.apk`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Android needs a higher code to install over the old build) in `export_presets.cfg`, and update `export_path` to match. The preset builds `arm64-v8a` and `armeabi-v7a` into one APK (package `com.gloomwick.game`, immersive mode, landscape). Verify with `aapt2 dump badging build/gloomwick-1.1.1.apk` and `apksigner verify build/gloomwick-1.1.1.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution.
+The APK filename carries the version (`build/gloomwick-<version>.apk`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Android needs a higher code to install over the old build) in `export_presets.cfg`, and update `export_path` to match. Verify with `aapt2 dump badging build/gloomwick-1.2.0.apk` and `apksigner verify build/gloomwick-1.2.0.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution. The Google Play bundle comes from the separate `Android` preset (Gradle build).
 
 ## Art
 

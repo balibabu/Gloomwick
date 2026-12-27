@@ -160,9 +160,75 @@ func _run() -> void:
 	boss.health = 10
 	await wait(2.0)
 	await shot("boss_phase3")
-	Game.main.show_victory("Time 12:34   Deaths 2")
+	Game.wave = 0
+	Game.start_district(5, -1)
+	await wait(0.6)
+	player = Game.player
+	await shot("crumbling_crypt")
+	player.global_position = Districts.cell_center(Vector2i(7, 2))
+	await wait(0.2)
+	Input.action_press("move_right")
+	await wait(0.35)
+	Input.action_release("move_right")
+	await wait(0.2)
+	await shot("crypt_tile_shaking")
+	await wait(0.6)
+	await shot("crypt_tile_broken")
+	Game.start_district(6, -1)
+	await wait(0.6)
+	player = Game.player
+	await shot("sunken_vault")
+	var rock: PushableRock = world().puzzles.rocks[0]
+	world().puzzles.rock_moved(rock, world().puzzles.plates[0].cell)
+	player.global_position = Districts.cell_center(Vector2i(7, 6))
+	await wait(2.1)
+	await shot("vault_rock_on_plate")
+	Game.start_district(7, -1)
+	await wait(0.6)
+	player = Game.player
+	await shot("bell_ringers_cellar")
+	await wait(1.9)
+	for brazier in world().lamps:
+		brazier.light(true)
+	player.global_position = Districts.cell_center(Vector2i(9, 9))
+	await wait(0.5)
+	await shot("cellar_braziers_lit")
+	await wait(2.6)
+	Game.lowered_bridges = {}
+	Game.lit_lamps = {}
+	Game.start_district(8, -1)
+	await wait(0.6)
+	player = Game.player
+	await shot("lantern_locks")
+	for lock_lamp in world().lamps:
+		if lock_lamp.bridge == "a" or lock_lamp.bridge == "d":
+			lock_lamp.light(true)
+	player.global_position = Districts.cell_center(Vector2i(10, 4))
+	await wait(2.1)
+	await shot("locks_bridge_lowered")
+	Game.wave = 0
+	Game.start_district(9, -1)
+	await wait(0.45)
+	player = Game.player
+	await shot("the_last_toll")
+	await wait(2.3)
+	await shot("toll_wave")
+	Game.wave = 4
+	Game.start_district(9, -1)
+	await wait(2.4)
+	player = Game.player
+	var king: ShadowKing = world().boss
+	king.health = 12
+	king._finish_move()
+	king._pattern_index = king._pattern.size() - 1
+	king._start_move()
+	player.global_position = king.global_position + Vector2(0, 36)
+	await wait(0.3)
+	await shot("shadow_king_enraged")
+	Game.main.show_victory("Time 14:02   Deaths 3")
 	await wait(0.2)
 	await shot("victory")
+	Game.wave = 0
 	Game.main.menus.close_all()
 	Game.start_district(0, -1)
 	await wait(0.6)

@@ -1,6 +1,6 @@
 # Gloomwick
 
-A top-down action adventure about relighting a town swallowed by fog. Built with Godot 4.7 (GDScript, Compatibility renderer) for Android in landscape with touch controls; keyboard, mouse and gamepad work on desktop.
+A top-down action adventure about relighting a town swallowed by fog, in two acts: the town above and the crypts below the bell tower. Built with Godot 4.7 (GDScript, Compatibility renderer) for Android in landscape with touch controls; keyboard, mouse and gamepad work on desktop.
 
 ## Run
 
@@ -17,9 +17,19 @@ Touch controls (Android, landscape): a fixed joystick bottom-left and four round
 
 Open gates are lit, glow, bounce a gold arrow and announce `GATE OPEN!` the first time each one opens. Walking into the boss pushes you back out of his body instead of hurting you; his slams and the soot ring still do.
 
+## Act 2: Below the Bells
+
+Felling the Gloom King in the Bell Tower no longer ends the game: his death opens the way down, and five more districts follow. Each greets you with a one-line hint as a toast, and the Shadow King waits at the end.
+
+- **Crumbling Crypt** (district 6): the sandstone floor over the water shakes for 0.6 s when you step on it, then breaks. A tile breaking under you costs a heart and puts you back on the last solid tile; the tile returns after 6 s. Gloomhounds treat broken tiles as water, Motes float over everything.
+- **Sunken Vault** (7): walk into one of the round rocks for 0.25 s and it slides one tile; rocks stop at walls, water, lamps, plates' gates and other rocks, and a Gloomhound that charges one gets dizzy. The gate needs a rock on each of the three pressure plates and all three lamps lit. Rocks are not saved.
+- **Bell-Ringer's Cellar** (8): four braziers start cold. Hold Use for a second to light one; it burns for 30 s, flickering and ticking through the last 5, and standing by a lit brazier refills your oil. The gate opens while all four burn at once and stays open after that.
+- **Lantern Locks** (9): lamps 1 to 4 each lower a wooden bridge for good. A bridge is water until its lamp is lit and stays down afterwards, even if the lamp is snuffed or you leave the district. The gate needs all four lamps.
+- **The Last Toll** (10): no gate, five waves from the four corners after a 1 s warning ring: six Motes; three Gloomhounds; four Motes with two Snuffers that go for the braziers; an Alpha Gloomhound with two Motes; and finally the Shadow King. A cleared wave heals 2 and gives you 5 s; dying restarts the current wave. The Alpha is a 1.5x red Gloomhound with 10 health that charges twice in a row. The Shadow King (40 health, dark red) slams, casts a soot ring, summons Motes and rests for 1.8 s, and can only be hurt while resting; under 20 health he slams three times in a row. Beat him for the victory screen: "The bell under the town goes quiet. Gloomwick sleeps with the lights on."
+
 ## Tests
 
-Headless logic tests (maps, tileset collision, district building, player states and timings, lamps and gates, combat, pickups, every enemy, flare and oil, save data, the full game flow including death, rest, boss and victory):
+Headless logic tests (maps, tileset collision, district building, player states and timings, lamps and gates, combat, pickups, every enemy, flare and oil, save data, Act 2's crumbling floor, rocks and plates, braziers, bridges, waves and the Shadow King, and the full game flow including death, rest, both bosses and victory):
 
 ```sh
 godot --headless --path . res://tests/run_tests.tscn
@@ -40,7 +50,7 @@ DISPLAY=:99 godot --path . --display-driver x11 --rendering-driver opengl3 --res
   res://tests/screenshot_run.tscn -- --out=docs/screenshots/wide --touch
 ```
 
-Reference sets live in `docs/screenshots/desktop`, `docs/screenshots/touch` and `docs/screenshots/wide` (a 20:9 phone, so a 400×180 viewport); the original map pictures are in `docs/maps`.
+Reference sets live in `docs/screenshots/desktop`, `docs/screenshots/touch` and `docs/screenshots/wide` (a 20:9 phone, so a 400×180 viewport); each set has 34 shots, the last fourteen covering Act 2 (shaking and broken floor, a rock on its plate, the lit Cellar, a lowered bridge, the Toll's warning ring and first wave, the resting Shadow King). The original map pictures are in `docs/maps`.
 
 ## Android build (phone APK)
 
@@ -48,23 +58,23 @@ Requirements: Godot 4.7 export templates for Android, an Android SDK with build-
 
 ```sh
 godot --headless --path . --import
-godot --headless --path . --export-release "Android APK" build/gloomwick-1.2.0.apk
+godot --headless --path . --export-release "Android APK" build/gloomwick-1.3.0.apk
 ```
 
-The APK filename carries the version (`build/gloomwick-<version>.apk`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Android needs a higher code to install over the old build) in `export_presets.cfg`, and update `export_path` to match. Verify with `aapt2 dump badging build/gloomwick-1.2.0.apk` and `apksigner verify build/gloomwick-1.2.0.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution. The Google Play bundle comes from the separate `Android` preset (Gradle build).
+The APK filename carries the version (`build/gloomwick-<version>.apk`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Android needs a higher code to install over the old build) in `export_presets.cfg`, and update `export_path` to match. Verify with `aapt2 dump badging build/gloomwick-1.3.0.apk` and `apksigner verify build/gloomwick-1.3.0.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution. The Google Play bundle comes from the separate `Android` preset (Gradle build).
 
 ## Art
 
-`tools/make_ui_art.py` (Python 3 with Pillow) draws the open-gate tile in `art/tiles.png`; run `python3 tools/make_ui_art.py` to regenerate it. `art/controls` holds the touch control sprites from the designer's controls pack (joystick base and knob, Swing/Dash/Flare/Use in normal, pressed and disabled states, pause); the Act 2 tile sheets from the same pack wait in `docs/art_pack` until Act 2 is built.
+`tools/make_ui_art.py` (Python 3 with Pillow) draws the open-gate tile in `art/tiles.png`; run `python3 tools/make_ui_art.py` to regenerate it. `art/controls` holds the touch control sprites from the designer's controls pack (joystick base and knob, Swing/Dash/Flare/Use in normal, pressed and disabled states, pause). The Act 2 tiles from the same pack are in use: `art/crumble.png` (solid, shaking and broken floor) and `art/plate.png` (pressure plate up and down); bridges reuse the Drowned Gardens' plank tiles.
 
 ## Sounds
 
-All 26 effects are synthesized from scratch by `tools/make_sfx.py` (Python 3, standard library only, deterministic). Run `python3 tools/make_sfx.py` to regenerate `audio/*.wav`; `tools/Make_sfx_report.md` lists every effect with its recipe and loudness.
+All 34 effects are synthesized from scratch by `tools/make_sfx.py` (Python 3, standard library only, deterministic). Run `python3 tools/make_sfx.py` to regenerate `audio/*.wav`; `tools/Make_sfx_report.md` lists every effect with its recipe and loudness. Act 2 added the floor shake and break, the rock scrape, the plate clack, the bridge planks, the warning puff, the brazier tick and the wave horn.
 
 ## Layout
 
-- `scenes/`, `scripts/` — game scenes and scripts. `scripts/game.gd` is the autoload that owns run state, saving, scene flow and the sfx pool; `scripts/district_builder.gd` turns the ASCII maps in `scripts/districts.gd` into tiles, lamps, gates, enemies and the boss; enemies live in `scripts/enemies/` with their numbers in `resources/stats/*.tres`; UI in `scenes/ui/` and `scripts/ui/`.
+- `scenes/`, `scripts/` — game scenes and scripts. `scripts/game.gd` is the autoload that owns run state, saving, scene flow and the sfx pool; `scripts/district_builder.gd` turns the ASCII maps in `scripts/districts.gd` into tiles, lamps, gates, enemies and the bosses; `scripts/puzzle_objects.gd` (with `crumble_tile.gd`, `pushable_rock.gd`, `pressure_plate.gd`) owns the Act 2 floor, rocks, plates and bridges, `scripts/wave_director.gd` runs The Last Toll, and `warning_puff.gd` is its spawn marker; enemies live in `scripts/enemies/` with their numbers in `resources/stats/*.tres`; UI in `scenes/ui/` and `scripts/ui/`.
 - `art/`, `audio/`, `fonts/` — assets. `fonts/PressStart2P-Regular.ttf` is licensed under the OFL (see `fonts/OFL.txt`).
 - `tools/` — asset generators (`make_sfx.py` for the sounds, `make_ui_art.py` for the gate tile).
-- `tests/` — headless test runner (`run_tests.gd`, with `ui_checks.gd` for the menus and touch input) and screenshot driver (excluded from the export).
+- `tests/` — headless test runner (`run_tests.gd`, with `ui_checks.gd` for the menus and touch input and `act2_checks.gd` for Act 2) and screenshot driver (excluded from the export).
 - `docs/` — map references and screenshots (excluded from the export).

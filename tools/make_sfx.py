@@ -404,6 +404,71 @@ def build_maren_talk():
     return mix(duration, [(0.0, voice), (0.0, nasal)])
 
 
+def build_crumble():
+    duration = 0.5
+    rattle = noise(duration, attack=0.01, decay=0.15, sustain=0.6, release=0.1, lowpass_start=1800, lowpass_end=600, tremolo=0.6, tremolo_rate=18, seed=41, gain=1.3)
+    gravel = noise(duration, attack=0.02, decay=0.2, sustain=0.5, release=0.1, highpass_start=900, highpass_end=1800, tremolo=0.7, tremolo_rate=23, seed=42, gain=0.6)
+    rumble = tone(duration, "sine", 70, slide=-0.2, attack=0.02, decay=0.2, sustain=0.6, release=0.1, tremolo=0.3, tremolo_rate=16, gain=0.7)
+    return mix(duration, [(0.0, rattle), (0.0, gravel), (0.0, rumble)])
+
+
+def build_crumble_break():
+    duration = 0.6
+    crack = noise(0.05, attack=0.001, decay=0.02, release=0.01, lowpass_start=7000, seed=43, gain=1.0)
+    crumble = noise(0.35, attack=0.002, decay=0.12, sustain=0.3, release=0.1, lowpass_start=2200, lowpass_end=500, seed=44, gain=1.2)
+    splash = noise(0.45, attack=0.03, decay=0.15, sustain=0.35, release=0.15, lowpass_start=3000, lowpass_end=400, highpass_start=200, seed=45, gain=0.9)
+    plop = tone(0.25, "sine", 220, slide=-1.6, slide_power=0.7, attack=0.003, decay=0.1, release=0.08, gain=0.6)
+    return mix(duration, [(0.0, crack), (0.0, crumble), (0.08, splash), (0.12, plop)])
+
+
+def build_rock_push():
+    duration = 0.3
+    scrape = noise(duration, attack=0.01, decay=0.1, sustain=0.6, release=0.06, lowpass_start=1400, lowpass_end=700, tremolo=0.5, tremolo_rate=31, seed=46, gain=1.4)
+    grind = tone(duration, "square", 62, slide=-0.15, attack=0.01, decay=0.1, sustain=0.6, release=0.06, lowpass=400, tremolo=0.4, tremolo_rate=27, gain=0.6)
+    settle = tone(0.08, "sine", 140, slide=-1.2, attack=0.002, decay=0.04, release=0.02, gain=0.6)
+    return mix(duration, [(0.0, scrape), (0.0, grind), (0.22, settle)])
+
+
+def build_plate():
+    duration = 0.18
+    clack = noise(0.04, attack=0.001, decay=0.015, release=0.01, lowpass_start=5000, seed=47, gain=0.9)
+    thunk = tone(0.14, "triangle", 240, slide=-1.4, slide_power=0.8, attack=0.002, decay=0.06, release=0.03, gain=0.9)
+    stone = tone(0.1, "sine", 95, slide=-0.8, attack=0.001, decay=0.05, release=0.02, gain=0.7)
+    return mix(duration, [(0.0, clack), (0.0, thunk), (0.0, stone)])
+
+
+def build_bridge():
+    duration = 0.7
+    layers = []
+    for start, frequency in ((0.0, 190), (0.12, 150), (0.24, 112)):
+        layers.append((start, tone(0.16, "triangle", frequency, slide=-0.9, attack=0.003, decay=0.07, release=0.04, gain=0.8)))
+        layers.append((start, noise(0.05, attack=0.001, decay=0.02, release=0.01, lowpass_start=2500, seed=48 + int(start * 100), gain=0.5)))
+    splash = noise(0.35, attack=0.02, decay=0.12, sustain=0.3, release=0.12, lowpass_start=2600, lowpass_end=500, seed=49, gain=0.7)
+    return mix(duration, layers + [(0.28, splash)])
+
+
+def build_puff():
+    duration = 0.45
+    whoosh = noise(duration, attack=0.06, decay=0.12, sustain=0.5, release=0.15, lowpass_start=2600, lowpass_end=500, seed=50, gain=1.2)
+    drop = tone(duration, "sine", 520, slide=-1.1, slide_power=1.1, attack=0.05, decay=0.15, sustain=0.3, release=0.15, gain=0.5)
+    return mix(duration, [(0.0, whoosh), (0.0, drop)])
+
+
+def build_tick():
+    duration = 0.09
+    blip = tone(duration, "square", 1250, slide=-0.3, attack=0.001, decay=0.03, release=0.01, lowpass=6000)
+    click = noise(0.02, attack=0.001, decay=0.008, release=0.004, highpass_start=3000, seed=51, gain=0.7)
+    return mix(duration, [(0.0, blip), (0.0, click)])
+
+
+def build_wave():
+    duration = 0.9
+    horn = tone(duration, "saw", 110, attack=0.06, decay=0.3, sustain=0.7, release=0.3, vibrato=0.06, vibrato_rate=7, lowpass=2200)
+    fifth = tone(duration, "saw", 165, attack=0.06, decay=0.3, sustain=0.7, release=0.3, vibrato=0.06, vibrato_rate=7, lowpass=2200, gain=0.6)
+    drum = tone(0.25, "sine", 120, slide=-1.5, slide_power=0.7, attack=0.002, decay=0.12, release=0.05, gain=0.9)
+    return mix(duration, [(0.0, horn), (0.0, fifth), (0.0, drum)])
+
+
 EFFECTS = {
     "swing": (build_swing, SHORT_PEAK, 0.003, False),
     "hit": (build_hit, SHORT_PEAK, 0.003, False),
@@ -431,6 +496,14 @@ EFFECTS = {
     "menu_move": (build_menu_move, DEFAULT_PEAK, 0.003, False),
     "menu_select": (build_menu_select, 0.75, 0.003, False),
     "maren_talk": (build_maren_talk, SHORT_PEAK, 0.003, False),
+    "crumble": (build_crumble, DEFAULT_PEAK, 0.003, False),
+    "crumble_break": (build_crumble_break, DEFAULT_PEAK, 0.003, False),
+    "rock_push": (build_rock_push, DEFAULT_PEAK, 0.003, False),
+    "plate": (build_plate, SHORT_PEAK, 0.003, False),
+    "bridge": (build_bridge, DEFAULT_PEAK, 0.003, False),
+    "puff": (build_puff, 0.7, 0.003, False),
+    "tick": (build_tick, 0.6, 0.003, False),
+    "wave": (build_wave, DEFAULT_PEAK, 0.003, False),
 }
 
 

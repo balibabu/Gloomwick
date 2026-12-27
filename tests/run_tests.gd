@@ -1,6 +1,7 @@
 extends Node
 
 const UI_CHECKS := preload("res://tests/ui_checks.gd")
+const ACT2_CHECKS := preload("res://tests/act2_checks.gd")
 
 var checks := 0
 var failures := 0
@@ -77,6 +78,7 @@ func _run() -> void:
 	await _test_snuffer()
 	await _test_flare_and_oil()
 	await _test_save_data()
+	await ACT2_CHECKS.run(self)
 	await UI_CHECKS.run(self)
 	await _test_full_game()
 	print("CHECKS %d FAILURES %d" % [checks, failures])
@@ -85,7 +87,7 @@ func _run() -> void:
 
 func _test_maps() -> void:
 	print("-- maps")
-	var lamp_counts := [1, 3, 3, 3, 0]
+	var lamp_counts := [1, 3, 3, 3, 0, 2, 3, 0, 4, 0]
 	var total_embers := 0
 	var ember_value := {"m": 2, "h": 5, "s": 8}
 	for i in Districts.MAPS.size():
@@ -96,18 +98,22 @@ func _test_maps() -> void:
 		for row in rows:
 			check(row.length() == width, "district %d rectangular" % i)
 			for ch in row:
-				if ch == "L":
+				if Districts.is_lamp_char(ch):
 					lamps += 1
 				if ch == "G":
 					gates += 1
 				if ember_value.has(ch):
 					total_embers += ember_value[ch]
 		check(lamps == lamp_counts[i], "district %d has %d lamps" % [i, lamp_counts[i]])
-		if i < 4:
+		if i != 4 and i < Districts.MAPS.size() - 1:
 			check(gates == 1, "district %d has a gate" % i)
+		else:
+			check(gates == 0, "district %d has no gate" % i)
 		var size := Districts.size(i)
 		check(size.x == Vector2i(width, rows.size()).x, "district %d size" % i)
-	check(total_embers == 104, "districts hold 104 embers (%d)" % total_embers)
+	check(Districts.NAMES.size() == Districts.MAPS.size() and Districts.NAMES[9] == "The Last Toll", "ten named districts")
+	check(Districts.bridge_for_lamp("3") == "c" and Districts.is_bridge_char("d") and not Districts.is_bridge_char("e"), "bridge letters follow lamps")
+	check(total_embers == 184, "districts hold 184 embers (%d)" % total_embers)
 
 
 func _test_tileset() -> void:
@@ -566,6 +572,36 @@ func _test_save_data() -> void:
 	Game.district_index = 0
 
 
+func teardown_main() -> void:
+	var main: Node = null
+	for i in 120:
+		main = _find_main()
+		if main != null:
+			break
+		await get_tree().process_frame
+	if main != null:
+		get_tree().root.remove_child(main)
+		main.queue_free()
+	get_tree().paused = false
+	Game.main = null
+	Game.player = null
+	Game.playing = false
+
+
+func lamp_for(letter: String) -> Lamp:
+	for lamp in _world.lamps:
+		if lamp.bridge == letter:
+			return lamp
+	return null
+
+
+func path_hits_solid(path: PackedVector2Array) -> bool:
+	for point in path:
+		if _world.nav.is_point_solid(Vector2i((point / 16.0).floor())):
+			return true
+	return false
+
+
 func _find_main() -> Node:
 	for child in get_tree().root.get_children():
 		if child.name == "Main" and child.get_node_or_null("World") != null:
@@ -673,10 +709,20 @@ func _test_full_game() -> void:
 	check(resting >= 17.0 and resting < 20.0, "the boss body pushes the player to its edge (%.1f px)" % resting)
 	SaveData.save_game({"version": 1})
 	Game.on_boss_died()
+	await frames(175)
+	check(Game.district_index == 5 and Game.playing and Game.player != null and Game.player.world.index == 5, "the King's death leads down into the Crumbling Crypt")
+	check(not main.get_node("Menus/Victory").visible and SaveData.has_save(), "no victory yet: Act 2 starts with the save kept")
+	Game.wave = 4
+	Game.start_district(9, -1)
+	await frames(80)
+	var king: Boss = Game.player.world.boss
+	check(king != null and king is ShadowKing, "the Shadow King waits at the end of Act 2")
+	Game.on_boss_died()
 	await frames(130)
-	check(main.get_node("Menus/Victory").visible and get_tree().paused, "victory screen after the bell")
+	check(main.get_node("Menus/Victory").visible and get_tree().paused, "victory screen after the Shadow King falls")
 	check(not SaveData.has_save(), "victory erases the save")
 	main.get_node("Menus").close_all()
+	Game.wave = 0
 	Game.start_district(0, 0)
 	await get_tree().process_frame
 	check_near(Game.player.global_position.x, lamp_x, 0.01, "respawn at the lamp after restart")

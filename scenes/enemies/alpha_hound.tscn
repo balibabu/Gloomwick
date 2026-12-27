@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/hound.tscn" id="1_hound"]
+[ext_resource type="Resource" path="res://resources/stats/alpha_hound.tres" id="2_stats"]
+
+[node name="AlphaHound" instance=ExtResource("1_hound")]
+stats = ExtResource("2_stats")

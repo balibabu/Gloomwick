@@ -7,6 +7,7 @@ var hstate: int = HState.IDLE
 var _timer := 0.0
 var _charge_dir := Vector2.RIGHT
 var _aim_locked := false
+var _charges_left := 0
 
 
 func _build_frames() -> SpriteFrames:
@@ -56,6 +57,7 @@ func _tick(delta: float) -> void:
 				hstate = HState.WINDUP
 				_timer = stats.windup_time
 				_aim_locked = false
+				_charges_left = stats.charges_in_a_row - 1
 				velocity = Vector2.ZERO
 				play_anim("windup")
 				Game.play_sfx("hound_growl")
@@ -80,7 +82,16 @@ func _tick(delta: float) -> void:
 			_timer -= delta
 			velocity = _charge_dir * stats.charge_speed
 			if _timer <= 0.0:
-				_end_charge(HState.TIRED, stats.tired_time)
+				if _charges_left > 0:
+					_charges_left -= 1
+					hstate = HState.WINDUP
+					_timer = stats.windup_time * 0.6
+					_aim_locked = false
+					velocity = Vector2.ZERO
+					play_anim("windup")
+					Game.play_sfx("hound_charge")
+				else:
+					_end_charge(HState.TIRED, stats.tired_time)
 		HState.TIRED, HState.DIZZY:
 			velocity = Vector2.ZERO
 			_timer -= delta
@@ -91,6 +102,7 @@ func _tick(delta: float) -> void:
 func _enter_stalk() -> void:
 	hstate = HState.STALK
 	_timer = randf_range(stats.stalk_min, stats.stalk_max)
+	_charges_left = stats.charges_in_a_row - 1
 
 
 func _enter_idle() -> void:

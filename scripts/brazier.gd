@@ -23,4 +23,5 @@ func _ready() -> void:
 	collision.shape = box
 	body.add_child(collision)
 	add_child(body)
-	light(true)
+	if starts_lit:
+		light(true)

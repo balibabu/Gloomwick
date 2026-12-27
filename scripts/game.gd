@@ -25,7 +25,9 @@ const MAREN_LINES: Array[String] = [
 	"Walk in the dark and your oil burns. Watch the bar.",
 ]
 const MAREN_AFTER_LAMP := "There, the gate's open. Light them all, and don't let anything blow them out."
-const VICTORY_TEXT := "The great bell rings. For the first time in a year, Gloomwick gets a morning."
+const VICTORY_TEXT := "The bell under the town goes quiet. Gloomwick sleeps with the lights on."
+const DISTRICT_HINTS := {5: "THE FLOOR CRUMBLES", 6: "ROCKS ON PLATES", 7: "LIGHT ALL FOUR FAST", 8: "LAMPS LOWER BRIDGES"}
+const HINT_DELAY := 2.6
 
 const UPGRADES := {
 	"deep_tank": {"title": "Deep Tank", "costs": [15, 25], "desc": "+25 max oil"},
@@ -45,6 +47,8 @@ var deaths := 0
 var play_time := 0.0
 var maren_line := 0
 var maren_first_lamp_done := false
+var wave := 0
+var lowered_bridges := {}
 
 var player: Player
 var main: Node
@@ -87,6 +91,8 @@ func new_game() -> void:
 	play_time = 0.0
 	maren_line = 0
 	maren_first_lamp_done = false
+	wave = 0
+	lowered_bridges = {}
 	SaveData.erase()
 	embers_changed.emit(embers)
 	upgrades_changed.emit()
@@ -112,6 +118,8 @@ func continue_game() -> bool:
 	play_time = float(data.get("play_time", 0.0))
 	maren_line = int(data.get("maren_line", 0))
 	maren_first_lamp_done = bool(data.get("maren_first_lamp_done", false))
+	wave = int(data.get("wave", 0))
+	lowered_bridges = _string_lists(data.get("bridges", {}))
 	embers_changed.emit(embers)
 	upgrades_changed.emit()
 	change_scene(MAIN_SCENE)
@@ -141,6 +149,8 @@ func _save_dict() -> Dictionary:
 		"play_time": play_time,
 		"maren_line": maren_line,
 		"maren_first_lamp_done": maren_first_lamp_done,
+		"wave": wave,
+		"bridges": lowered_bridges,
 	}
 
 
@@ -231,7 +241,16 @@ func start_district(index: int, lamp_id: int) -> void:
 	if main != null:
 		main.start_district(index, lamp_id)
 	district_entered.emit(index)
+	_show_hint(index)
 	save()
+
+
+func _show_hint(index: int) -> void:
+	if not DISTRICT_HINTS.has(index):
+		return
+	await get_tree().create_timer(HINT_DELAY).timeout
+	if playing and district_index == index and not get_tree().paused:
+		toast_requested.emit(DISTRICT_HINTS[index])
 
 
 func on_gate_entered() -> void:
@@ -317,10 +336,29 @@ func on_boss_health(current: int, maximum: int) -> void:
 
 func on_boss_died() -> void:
 	boss_removed.emit()
-	victory.emit()
 	play_sfx("bell")
+	if district_index < Districts.MAPS.size() - 1:
+		await get_tree().create_timer(2.0).timeout
+		if not playing:
+			return
+		var next := district_index + 1
+		playing = false
+		await fade_out(FADE_TIME)
+		start_district(next, int(respawn_lamp.get(next, -1)))
+		fade_in(FADE_TIME)
+		return
+	victory.emit()
 	await get_tree().create_timer(2.0).timeout
 	on_victory_screen()
+
+
+func on_bridge_lowered(district: int, letter: String) -> void:
+	var list: Array = lowered_bridges.get(district, [])
+	if list.has(letter):
+		return
+	list.append(letter)
+	lowered_bridges[district] = list
+	save()
 
 
 func on_victory_screen() -> void:
@@ -471,4 +509,15 @@ func _ints(data: Variant) -> Array:
 	if data is Array:
 		for value in data:
 			result.append(int(value))
+	return result
+
+
+func _string_lists(data: Variant) -> Dictionary:
+	var result := {}
+	if data is Dictionary:
+		for key in data:
+			var letters := []
+			for value in data[key]:
+				letters.append(str(value))
+			result[int(key)] = letters
 	return result

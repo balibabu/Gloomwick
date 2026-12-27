@@ -10,6 +10,7 @@ const SOOT_SCENE := preload("res://scenes/soot_ball.tscn")
 const SHADOW_SCENE := preload("res://scenes/slam_shadow.tscn")
 const MOTE_SCENE := preload("res://scenes/enemies/mote.tscn")
 const SHROUD_COLOR := Color(0.45, 0.35, 0.75)
+const GLOW_COLOR := Color(0.6, 0.45, 0.95)
 const PHASE_1_PATTERN := [Move.SLAM, Move.SLAM, Move.REST]
 const PHASE_2_PATTERN := [Move.SLAM, Move.RING, Move.SLAM, Move.SUMMON, Move.REST]
 const PHASE_3_PATTERN := [Move.CHASE, Move.SLAM, Move.RING]
@@ -38,6 +39,8 @@ var _shroud_timer := 0.0
 var _pattern: Array = PHASE_1_PATTERN
 var _pattern_index := 0
 var _summons: Array[Enemy] = []
+var tint := Color.WHITE
+var glow_color := GLOW_COLOR
 
 
 func _build_frames() -> SpriteFrames:
@@ -61,7 +64,7 @@ func _setup() -> void:
 	var glow := PointLight2D.new()
 	glow.texture = preload("res://art/light.png")
 	glow.texture_scale = 0.3
-	glow.color = Color(0.6, 0.45, 0.95)
+	glow.color = glow_color
 	glow.energy = 0.55
 	glow.position = Vector2(0, -12)
 	add_child(glow)
@@ -347,6 +350,6 @@ func _is_shrouded() -> bool:
 
 
 func _set_tint() -> void:
-	var color := SHROUD_COLOR if _is_shrouded() else Color.WHITE
+	var color := SHROUD_COLOR if _is_shrouded() else tint
 	color.a = sprite.modulate.a
 	sprite.modulate = color

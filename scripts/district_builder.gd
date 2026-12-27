@@ -17,9 +17,12 @@ const HEART_SCENE := preload("res://scenes/pickups/heart_pickup.tscn")
 
 const WATER_FRAME_TIME := 0.5
 const VARIANT_CHANCE := 10
+const CELLAR_BURN_TIME := 30.0
 
 var index := 0
 var lamps: Array[Lamp] = []
+var puzzles: PuzzleObjects
+var waves: WaveDirector
 var gate: Gate = null
 var maren: Maren = null
 var boss: Boss = null
@@ -52,6 +55,9 @@ func _ready() -> void:
 	add_child(ground)
 	add_child(water)
 	add_child(solid)
+	puzzles = PuzzleObjects.new()
+	puzzles.name = "Puzzles"
+	add_child(puzzles)
 
 
 func _process(delta: float) -> void:
@@ -70,6 +76,7 @@ func _process(delta: float) -> void:
 func build(district: int, lamp_id: int) -> Player:
 	index = district
 	_clear()
+	puzzles.setup(self)
 	var rows := Districts.rows(index)
 	var size := Districts.size(index)
 	_setup_nav(size)
@@ -81,13 +88,21 @@ func build(district: int, lamp_id: int) -> Player:
 			nav.set_point_solid(cell, Districts.blocks_walking(ch) or ch == "G" or ch == "z")
 			_spawn_entity(ch, cell)
 	_restore_state()
+	for letter: String in Game.lowered_bridges.get(index, []):
+		puzzles.lower_bridge(letter, true)
 	_refresh_gate()
+	if index == Districts.LAST_TOLL:
+		waves = WaveDirector.new()
+		waves.name = "Waves"
+		waves.world = self
+		add_child(waves)
+		waves.start(Game.wave)
 	return _spawn_player(size, lamp_id)
 
 
 func _clear() -> void:
 	for child in get_children():
-		if child == ground or child == solid or child == water:
+		if child == ground or child == solid or child == water or child == puzzles:
 			continue
 		remove_child(child)
 		child.queue_free()
@@ -100,6 +115,7 @@ func _clear() -> void:
 	gate = null
 	maren = null
 	boss = null
+	waves = null
 
 
 func _setup_nav(size: Vector2i) -> void:
@@ -132,6 +148,13 @@ func _place_tiles(ch: String, cell: Vector2i, rows: PackedStringArray) -> void:
 		"~":
 			water.set_cell(cell, 0, GameTiles.WATER_A)
 			_water_cells.append(cell)
+		"a", "b", "c", "d":
+			water.set_cell(cell, 0, GameTiles.WATER_A)
+			_water_cells.append(cell)
+		"x":
+			solid.set_cell(cell, GameTiles.SOURCE_CRUMBLE, GameTiles.CRUMBLE_SOLID)
+		"^":
+			ground.set_cell(cell, GameTiles.SOURCE_PLATE, GameTiles.PLATE_UP)
 		".":
 			ground.set_cell(cell, 0, GameTiles.FLOWER if variant else GameTiles.GRASS)
 		",":
@@ -177,13 +200,18 @@ func _spawn_entity(ch: String, cell: Vector2i) -> void:
 	match ch:
 		"P":
 			player_spawn = at
-		"L", "z":
-			var lamp: Lamp = (BRAZIER_SCENE if ch == "z" else LAMP_SCENE).instantiate()
-			lamp.id = lamps.size()
-			lamp.position = at
-			lamp.changed.connect(_on_lamp_changed)
-			add_child(lamp)
-			lamps.append(lamp)
+		"L", "z", "1", "2", "3", "4":
+			_add_lamp(ch, cell)
+		"x":
+			puzzles.add_crumble(cell)
+		"O":
+			puzzles.add_rock(cell)
+		"^":
+			puzzles.add_plate(cell)
+		"*":
+			puzzles.spawn_points.append(cell)
+		"a", "b", "c", "d":
+			puzzles.add_bridge_cell(ch, cell)
 		"G":
 			gate = GATE_SCENE.instantiate()
 			gate.district = index
@@ -201,9 +229,7 @@ func _spawn_entity(ch: String, cell: Vector2i) -> void:
 		"s":
 			_add_enemy(SNUFFER_SCENE, at)
 		"B":
-			boss = _add_enemy(BOSS_SCENE, at)
-			boss.health_changed.connect(func(current: int, maximum: int) -> void: Game.on_boss_health(current, maximum))
-			boss.defeated.connect(Game.on_boss_died)
+			register_boss(_add_enemy(BOSS_SCENE, at))
 		"o":
 			var flask: Node2D = FLASK_SCENE.instantiate()
 			flask.position = at
@@ -212,6 +238,38 @@ func _spawn_entity(ch: String, cell: Vector2i) -> void:
 			var heart: Node2D = HEART_SCENE.instantiate()
 			heart.position = at
 			add_child(heart)
+
+
+func _add_lamp(ch: String, cell: Vector2i) -> void:
+	var lamp: Lamp = (BRAZIER_SCENE if ch == "z" else LAMP_SCENE).instantiate()
+	lamp.id = lamps.size()
+	lamp.position = Districts.cell_center(cell)
+	if Districts.is_lamp_char(ch) and ch != "L":
+		lamp.bridge = Districts.bridge_for_lamp(ch)
+	if ch == "z" and index == Districts.CELLAR:
+		lamp.starts_lit = false
+		lamp.burn_time = CELLAR_BURN_TIME
+	lamp.changed.connect(_on_lamp_changed)
+	add_child(lamp)
+	lamps.append(lamp)
+
+
+func register_boss(target: Boss) -> void:
+	boss = target
+	boss.health_changed.connect(func(current: int, maximum: int) -> void: Game.on_boss_health(current, maximum))
+	boss.defeated.connect(Game.on_boss_died)
+
+
+func spawn_enemy(scene: PackedScene, at: Vector2) -> Enemy:
+	return _add_enemy(scene, at)
+
+
+func add_water_cell(cell: Vector2i) -> void:
+	_water_cells.append(cell)
+
+
+func remove_water_cell(cell: Vector2i) -> void:
+	_water_cells.erase(cell)
 
 
 func _add_enemy(scene: PackedScene, at: Vector2) -> Enemy:
@@ -249,7 +307,9 @@ func _spawn_player(size: Vector2i, lamp_id: int) -> Player:
 	return player
 
 
-func _on_lamp_changed(_lamp: Lamp) -> void:
+func _on_lamp_changed(lamp: Lamp) -> void:
+	if lamp.lit and lamp.bridge != "":
+		puzzles.lower_bridge(lamp.bridge)
 	_refresh_gate()
 
 
@@ -257,8 +317,12 @@ func _refresh_gate() -> void:
 	if gate == null or gate.open:
 		return
 	for lamp in lamps:
-		if not lamp.is_brazier and not lamp.lit:
+		if lamp.is_brazier and not puzzles.braziers_open_gate:
+			continue
+		if not lamp.lit:
 			return
+	if not puzzles.plates_pressed():
+		return
 	gate.set_open(true)
 	gate_opened.emit()
 	Game.on_gate_opened()
@@ -267,7 +331,9 @@ func _refresh_gate() -> void:
 func lit_count() -> int:
 	var count := 0
 	for lamp in lamps:
-		if not lamp.is_brazier and lamp.lit:
+		if lamp.is_brazier and not puzzles.snuffers_hunt_braziers:
+			continue
+		if lamp.lit:
 			count += 1
 	return count
 
@@ -294,7 +360,7 @@ func nearest_lit_lamp(pos: Vector2) -> Lamp:
 	var best: Lamp = null
 	var best_distance := INF
 	for lamp in lamps:
-		if lamp.is_brazier or not lamp.lit:
+		if (lamp.is_brazier and not puzzles.snuffers_hunt_braziers) or not lamp.lit:
 			continue
 		var distance := lamp.global_position.distance_to(pos)
 		if distance < best_distance:

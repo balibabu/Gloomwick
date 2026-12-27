@@ -4,17 +4,23 @@ extends Node2D
 signal changed(lamp: Lamp)
 
 const LIGHT_TEXTURE_RADIUS := 128.0
+const BURN_WARNING := 5.0
 const WARNING_STREAM := preload("res://audio/snuff_warning.wav")
 
 @export var light_time := 1.5
 @export var circle_radius := 64.0
 @export var is_brazier := false
+@export var burn_time := 0.0
 
 var id := 0
 var lit := false
 var progress := 0.0
 var flickering := false
+var starts_lit := true
+var bridge := ""
 var _time := 0.0
+var _burn_left := 0.0
+var _tick_time := 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var glow: PointLight2D = $Light
@@ -49,9 +55,22 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if lit and burn_time > 0.0:
+		_burn_left -= delta
+		if _burn_left <= 0.0:
+			snuff()
+			return
+		if _burn_left <= BURN_WARNING:
+			_tick_time += delta
+			if _tick_time >= 1.0:
+				_tick_time = 0.0
+				Game.play_sfx("tick", randf_range(0.95, 1.05), -4.0)
 	if flickering:
 		glow.energy = randf_range(0.15, 1.0)
 		sprite.speed_scale = 4.0
+	elif lit and burning_low():
+		glow.energy = randf_range(0.45, 1.0)
+		sprite.speed_scale = 2.0
 	elif lit:
 		glow.energy = 0.95 + 0.05 * sin(_time * 7.0)
 		sprite.speed_scale = 1.0
@@ -79,10 +98,16 @@ func reset_progress() -> void:
 	queue_redraw()
 
 
+func burning_low() -> bool:
+	return burn_time > 0.0 and _burn_left <= BURN_WARNING
+
+
 func light(silent: bool = false) -> void:
 	lit = true
 	progress = 0.0
 	flickering = false
+	_burn_left = burn_time
+	_tick_time = 0.0
 	warning.stop()
 	glow.enabled = true
 	sprite.speed_scale = 1.0

@@ -35,14 +35,17 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 1 if stats.crosses_water else 3
 	var body := RectangleShape2D.new()
-	body.size = stats.body_size
+	body.size = stats.body_size * stats.scale
 	shape.shape = body
+	separation_radius *= stats.scale
 	sprite.sprite_frames = _build_frames()
 	sprite.offset = stats.sprite_offset
+	sprite.scale = Vector2(stats.scale, stats.scale)
+	sprite.modulate = stats.tint
 	sprite.animation = _start_animation()
 	sprite.play()
 	var touch_shape := RectangleShape2D.new()
-	touch_shape.size = stats.body_size
+	touch_shape.size = stats.body_size * stats.scale
 	touch_hitbox.get_node("Shape").shape = touch_shape
 	touch_hitbox.damage = stats.damage
 	touch_hitbox.enabled = stats.touch_damage

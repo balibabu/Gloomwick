@@ -10,6 +10,10 @@ extends Resource
 @export var sprite_offset := Vector2(0, -12)
 @export var crosses_water := false
 @export var touch_damage := true
+@export var scale := 1.0
+@export var tint := Color.WHITE
+
+@export var charges_in_a_row := 1
 
 @export var aggro_range := 96.0
 @export var stalk_distance := 56.0

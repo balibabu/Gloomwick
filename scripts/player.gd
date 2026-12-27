@@ -31,6 +31,7 @@ const SHOVE_SPEED := 110.0
 const HITBOX_SIZE := Vector2(20, 16)
 const HITBOX_REACH := 14.0
 const INTERACT_RANGE := 20.0
+const ROCK_PUSH_TIME := 0.25
 const OIL_DRAIN := 1.0
 const OIL_REFILL := 10.0
 const LIGHT_BASE := 24.0
@@ -58,6 +59,9 @@ var _knockback := Vector2.ZERO
 var _fog_bite := 0.0
 var _target_lamp: Lamp = null
 var _last_oil_shown := -1.0
+var _safe_position := Vector2.ZERO
+var _push_rock: PushableRock = null
+var _push_time := 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var hitbox: Area2D = $Hitbox
@@ -87,6 +91,7 @@ func _ready() -> void:
 	hitbox.monitoring = false
 	health = Game.max_health()
 	oil = float(Game.max_oil())
+	_safe_position = global_position
 	light.texture_scale = light_radius / LIGHT_TEXTURE_RADIUS
 	health_changed.emit(health, Game.max_health())
 	oil_changed.emit(oil, Game.max_oil())
@@ -119,6 +124,8 @@ func _physics_process(delta: float) -> void:
 			_tick_hurt(delta)
 	move_and_slide()
 	_check_touch_damage(delta)
+	_check_rock_push(delta)
+	_update_safe_position()
 	_update_prompt()
 
 
@@ -167,6 +174,53 @@ func _tick_free(_delta: float) -> void:
 	if maren != null and global_position.distance_to(maren.global_position) <= INTERACT_RANGE + 4.0:
 		if Input.is_action_just_pressed("interact"):
 			maren.talk()
+
+
+func cell() -> Vector2i:
+	return Vector2i((global_position / Districts.TILE).floor())
+
+
+func fall_through() -> void:
+	take_damage(1, Vector2.INF, true)
+	if state == State.DEAD:
+		return
+	if state == State.LIGHTING:
+		_cancel_lighting()
+	global_position = _safe_position
+	velocity = Vector2.ZERO
+	_end_action()
+
+
+func _update_safe_position() -> void:
+	if world == null or state == State.DEAD or (state != State.IDLE and state != State.MOVE):
+		return
+	var current := cell()
+	if world.puzzles.is_safe_cell(current):
+		_safe_position = Districts.cell_center(current)
+
+
+func _check_rock_push(delta: float) -> void:
+	if state != State.IDLE and state != State.MOVE:
+		_push_rock = null
+		return
+	var dir := _move_input()
+	var rock: PushableRock = null
+	for i in get_slide_collision_count():
+		var body: Object = get_slide_collision(i).get_collider()
+		if body is PushableRock:
+			rock = body
+	var cardinal := Vector2(signf(dir.x), 0.0) if absf(dir.x) >= absf(dir.y) else Vector2(0.0, signf(dir.y))
+	if rock == null or dir.length_squared() < 0.25 or (rock.global_position - global_position).dot(cardinal) <= 0.0:
+		_push_rock = null
+		_push_time = 0.0
+		return
+	if rock != _push_rock:
+		_push_rock = rock
+		_push_time = 0.0
+	_push_time += delta
+	if _push_time >= ROCK_PUSH_TIME:
+		_push_time = 0.0
+		rock.push(cardinal)
 
 
 func _facing_name() -> String:

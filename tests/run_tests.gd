@@ -155,6 +155,7 @@ func _test_district_build() -> void:
 	check(_world.nav.is_point_solid(Vector2i(11, 1)), "water blocks nav")
 	check(enemies_of(Hound).size() == 4 and enemies_of(Mote).size() == 6, "gardens enemies")
 	check(_world.gate.rotated, "left edge gate rotated")
+	check(_world.gate._marker_dir == Vector2.LEFT, "gardens arrow points at the left exit")
 	var tower := await build_district(4)
 	check(_world.get("boss") != null, "boss placed in tower")
 	check(_world.lamps.size() == 4 and _world.lamps[0] is Brazier, "four braziers")
@@ -238,6 +239,13 @@ func _test_lamps_and_gate() -> void:
 	check(Game.is_lamp_lit(0, 0), "lamp recorded in game state")
 	check(_world.gate.open, "gate opened once every lamp lit")
 	check(Game.is_gate_open(0), "gate recorded in game state")
+	check(_world.gate._glow.visible and _world.gate._marker_dir == Vector2.RIGHT, "open gate glows and its arrow points at the exit")
+	var toasts: Array[String] = []
+	Game.toast_requested.connect(func(text: String) -> void: toasts.append(text))
+	Game.open_gates.erase(0)
+	Game.on_gate_opened()
+	Game.on_gate_opened()
+	check(toasts == ["GATE OPEN!"], "gate announcement shown once (%s)" % str(toasts))
 	check(_world.gate.blocker.disabled, "gate blocker disabled")
 	check(Game.maren_first_lamp_done, "maren post-lamp flag")
 	check(SaveData.has_save(), "save written on lighting")
@@ -563,6 +571,9 @@ func _find_main() -> Node:
 
 func _test_full_game() -> void:
 	print("-- full game flow")
+	_root.remove_child(_world)
+	_world.queue_free()
+	_world = null
 	var main: Node = null
 	for i in 120:
 		main = _find_main()
@@ -605,7 +616,22 @@ func _test_full_game() -> void:
 	get_tree().paused = false
 	Game.start_district(4, -1)
 	await get_tree().process_frame
-	check(Game.player.world.boss != null, "tower loads with the boss")
+	var boss: Boss = Game.player.world.boss
+	check(boss != null and boss.touch_hitbox.shove, "tower loads with the boss whose body shoves instead of hurting")
+	var start_health: int = Game.player.health
+	var boss_cell := Vector2i((boss.global_position / 16.0).floor())
+	var approach := Vector2.ZERO
+	for dir in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN, Vector2.UP]:
+		var probe: Vector2i = boss_cell + Vector2i(dir * 3.0)
+		if not Game.player.world.nav.is_point_solid(probe):
+			approach = -dir
+			break
+	check(approach != Vector2.ZERO, "boss has an open side to approach")
+	Game.player.global_position = boss.global_position + approach * 14.0
+	await frames(12)
+	check(Game.player.health == start_health, "touching the boss costs no health")
+	var resting: float = Game.player.global_position.distance_to(boss.global_position)
+	check(resting >= 17.0 and resting < 20.0, "the boss body pushes the player to its edge (%.1f px)" % resting)
 	SaveData.save_game({"version": 1})
 	Game.on_boss_died()
 	await frames(130)

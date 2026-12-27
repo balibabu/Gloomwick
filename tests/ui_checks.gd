@@ -10,6 +10,7 @@ static func run(t: Node) -> void:
 	await _test_how_to_play(t)
 	await _test_title(t)
 	await _test_menus(t)
+	await _test_touch_buttons(t)
 
 
 static func check(t: Node, condition: bool, label: String) -> void:
@@ -69,6 +70,17 @@ static func _test_title(t: Node) -> void:
 	check(t, not title._confirm.visible and title._busy and not SaveData.has_save(), "confirming starts over and erases the save")
 	t.get_tree().root.remove_child(title)
 	title.queue_free()
+
+
+static func _test_touch_buttons(t: Node) -> void:
+	var controls: CanvasLayer = load("res://scenes/ui/touch_controls.tscn").instantiate()
+	t.get_tree().root.add_child(controls)
+	await t.get_tree().process_frame
+	for name in ["Attack", "Flare", "Dash", "Use"]:
+		var button: Control = controls.get_node(name)
+		check(t, button.icon is Texture2D and button.icon.get_size() == Vector2(16, 16), "%s button shows an icon" % name)
+	t.get_tree().root.remove_child(controls)
+	controls.queue_free()
 
 
 static func _test_menus(t: Node) -> void:

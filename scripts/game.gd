@@ -11,6 +11,7 @@ signal player_spawned(player: Player)
 signal rest_menu_requested
 signal pause_requested(paused: bool)
 signal victory
+signal toast_requested(text: String)
 
 const MAIN_SCENE := "res://scenes/main.tscn"
 const TITLE_SCENE := "res://scenes/title.tscn"
@@ -289,9 +290,11 @@ func is_gate_open(district: int) -> bool:
 
 
 func on_gate_opened() -> void:
-	if not open_gates.has(district_index):
-		open_gates.append(district_index)
+	if open_gates.has(district_index):
+		return
+	open_gates.append(district_index)
 	save()
+	toast_requested.emit("GATE OPEN!")
 
 
 func rest(lamp: Lamp) -> void:

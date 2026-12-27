@@ -57,6 +57,7 @@ func _start_animation() -> String:
 
 func _setup() -> void:
 	separation_radius = 28.0
+	touch_hitbox.shove = true
 	var glow := PointLight2D.new()
 	glow.texture = preload("res://art/light.png")
 	glow.texture_scale = 0.3

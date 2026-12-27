@@ -7,6 +7,8 @@ const HEART_HALF := 1
 const HEART_EMPTY := 2
 const DISTRICT_HOLD := 1.4
 const DISTRICT_FADE := 0.6
+const TOAST_HOLD := 2.0
+const TOAST_FADE := 0.5
 
 var _player: Player
 var _heart_textures: Array[Texture2D] = []
@@ -25,6 +27,8 @@ var _district_tween: Tween
 @onready var _dialogue_label: Label = $Root/Dialogue/Text
 @onready var _prompt_label: Label = $Root/Prompt
 @onready var _dialogue_timer: Timer = $DialogueTimer
+var _toast: Label
+var _toast_tween: Tween
 
 
 func _ready() -> void:
@@ -43,7 +47,9 @@ func _ready() -> void:
 	Game.boss_removed.connect(_on_boss_removed)
 	Game.upgrades_changed.connect(_on_upgrades_changed)
 	Game.player_spawned.connect(_on_player_spawned)
+	Game.toast_requested.connect(_on_toast)
 	_dialogue_timer.timeout.connect(_on_dialogue_timeout)
+	_build_toast()
 	_on_embers_changed(Game.embers)
 
 
@@ -115,6 +121,33 @@ func _on_dialogue_requested(text: String) -> void:
 func _on_dialogue_timeout() -> void:
 	_dialogue.visible = false
 	_refresh_prompt()
+
+
+func _build_toast() -> void:
+	_toast = Label.new()
+	_toast.name = "Toast"
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_theme_color_override("font_color", Color(0.95, 0.76, 0.31))
+	_toast.add_theme_font_size_override("font_size", 16)
+	_toast.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_toast.offset_top = 26.0
+	_toast.offset_bottom = 46.0
+	_toast.visible = false
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Root.add_child(_toast)
+
+
+func _on_toast(text: String) -> void:
+	_toast.text = text
+	_toast.visible = true
+	_toast.modulate.a = 1.0
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_toast_tween.tween_interval(TOAST_HOLD)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, TOAST_FADE)
+	_toast_tween.tween_callback(func() -> void: _toast.visible = false)
 
 
 func _on_district_entered(index: int) -> void:

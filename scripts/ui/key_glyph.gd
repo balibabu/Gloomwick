@@ -5,6 +5,7 @@ extends Control
 @export var round := false
 @export var joystick := false
 @export var radius := 16.0
+@export var icon: Texture2D
 
 const FILL := Color(0.26, 0.28, 0.4, 0.75)
 const RIM := Color(0.6, 0.62, 0.8, 0.9)
@@ -25,6 +26,13 @@ func _init() -> void:
 
 func _draw() -> void:
 	if round:
+		if icon != null:
+			var c := size * 0.5
+			var r := minf(size.x, size.y) * 0.5
+			draw_circle(c, r, RIM)
+			draw_circle(c, r - 1.0, FILL)
+			draw_texture_rect(icon, Rect2(c - Vector2(8, 8), Vector2(16, 16)), false)
+			return
 		if joystick:
 			var center := size * 0.5
 			draw_circle(center, HEIGHT * 0.5, RIM)

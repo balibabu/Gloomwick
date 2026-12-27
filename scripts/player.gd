@@ -25,6 +25,7 @@ const FLARE_COOLDOWN := 3.0
 const HURT_KNOCKBACK := 120.0
 const HURT_TIME := 0.2
 const INVULN_TIME := 1.0
+const SHOVE_SPEED := 110.0
 const HITBOX_SIZE := Vector2(20, 16)
 const HITBOX_REACH := 14.0
 const INTERACT_RANGE := 20.0
@@ -113,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		State.HURT:
 			_tick_hurt(delta)
 	move_and_slide()
-	_check_touch_damage()
+	_check_touch_damage(delta)
 	_update_prompt()
 
 
@@ -348,13 +349,26 @@ func _die() -> void:
 	Game.handle_death()
 
 
-func _check_touch_damage() -> void:
-	if is_invulnerable():
+func _check_touch_damage(delta: float) -> void:
+	if state == State.DEAD:
 		return
 	for area in hurtbox.get_overlapping_areas():
 		if area is HitArea and area.enabled:
+			if area.shove:
+				if state != State.DASH:
+					move_and_collide((_shove_center(area) - global_position).normalized() * -SHOVE_SPEED * delta)
+				continue
+			if is_invulnerable():
+				return
 			take_damage(area.damage, area.global_position)
 			return
+
+
+func _shove_center(area: Area2D) -> Vector2:
+	for child in area.get_children():
+		if child is CollisionShape2D:
+			return child.global_position
+	return area.global_position
 
 
 func _update_oil(delta: float) -> void:

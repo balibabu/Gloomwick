@@ -2,6 +2,7 @@ extends Control
 
 @export var action: String = "attack"
 @export var label: String = ""
+@export var icon: Texture2D
 @export var radius: float = 16.0
 @export var base_color: Color = Color(0.26, 0.28, 0.4, 0.75)
 @export var rim_color: Color = Color(0.6, 0.62, 0.8, 0.9)
@@ -84,6 +85,11 @@ func _draw() -> void:
 		_draw_cooldown(center)
 	if draw_bars:
 		_draw_bars(center, text_color)
+	elif icon != null:
+		var tint := Color(1, 1, 0.75) if _pressed else Color.WHITE
+		if _low_oil:
+			tint = Color(0.7, 0.7, 0.7)
+		draw_texture_rect(icon, Rect2(center - Vector2(8, 8), Vector2(16, 16)), false, tint)
 	elif label != "":
 		_draw_label(center, text_color)
 

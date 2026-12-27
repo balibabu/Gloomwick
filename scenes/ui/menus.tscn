@@ -60,6 +60,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 16)
 text = "RESTART AT LAMP"
 
+[node name="HowTo" type="Button" parent="PauseMenu/Center/Panel/Items"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+text = "HOW TO PLAY"
+
 [node name="VolumeRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Items"]
 layout_mode = 2
 theme_override_constants/separation = 6

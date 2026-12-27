@@ -1,17 +1,20 @@
 extends CanvasLayer
 
 const GOLD := Color(0.94902, 0.756863, 0.305882)
+const HOW_TO_SCENE := preload("res://scenes/ui/how_to_play.tscn")
 const MUTED := Color(0.62, 0.62, 0.72)
 const MAX_GREEN := Color(0.55, 0.85, 0.55)
 
 var _rows: Array[Dictionary] = []
 var _pause_seen := -1
+var _how_to: Control
 
 @onready var _pause_menu: Control = $PauseMenu
 @onready var _upgrade_menu: Control = $UpgradeMenu
 @onready var _victory: Control = $Victory
 @onready var _resume: Button = $PauseMenu/Center/Panel/Items/Resume
 @onready var _restart: Button = $PauseMenu/Center/Panel/Items/Restart
+@onready var _how_to_button: Button = $PauseMenu/Center/Panel/Items/HowTo
 @onready var _slider: HSlider = $PauseMenu/Center/Panel/Items/VolumeRow/Slider
 @onready var _quit: Button = $PauseMenu/Center/Panel/Items/Quit
 @onready var _embers_label: Label = $UpgradeMenu/Panel/Items/Header/Embers
@@ -25,6 +28,7 @@ var _pause_seen := -1
 func _ready() -> void:
 	_resume.pressed.connect(_on_resume)
 	_restart.pressed.connect(_on_restart)
+	_how_to_button.pressed.connect(_on_how_to)
 	_quit.pressed.connect(_on_quit)
 	_slider.value = Game.volume * 100.0
 	_slider.value_changed.connect(_on_volume_changed)
@@ -37,6 +41,9 @@ func _ready() -> void:
 	_on_embers_changed(Game.embers)
 	_build_rows()
 	_refresh_upgrades()
+	_how_to = HOW_TO_SCENE.instantiate()
+	add_child(_how_to)
+	_how_to.closed.connect(_resume.grab_focus)
 
 
 func _process(_delta: float) -> void:
@@ -57,6 +64,8 @@ func _notification(what: int) -> void:
 
 
 func close_all() -> void:
+	if _how_to != null:
+		_how_to.visible = false
 	_pause_menu.visible = false
 	_upgrade_menu.visible = false
 	_victory.visible = false
@@ -72,6 +81,9 @@ func show_victory(stats: String) -> void:
 
 
 func _toggle_pause() -> void:
+	if _how_to != null and _how_to.visible:
+		_how_to.close()
+		return
 	if not Game.playing or _upgrade_menu.visible or _victory.visible:
 		return
 	if get_tree().paused:
@@ -96,6 +108,11 @@ func _on_restart() -> void:
 	Game.play_sfx("menu_select")
 	close_all()
 	Game.restart_at_lamp()
+
+
+func _on_how_to() -> void:
+	Game.play_sfx("menu_select")
+	_how_to.open()
 
 
 func _on_quit() -> void:

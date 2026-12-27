@@ -1,5 +1,7 @@
 extends Node
 
+const UI_CHECKS := preload("res://tests/ui_checks.gd")
+
 var checks := 0
 var failures := 0
 var _root: Node
@@ -75,6 +77,7 @@ func _run() -> void:
 	await _test_snuffer()
 	await _test_flare_and_oil()
 	await _test_save_data()
+	await UI_CHECKS.run(self)
 	await _test_full_game()
 	print("CHECKS %d FAILURES %d" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)

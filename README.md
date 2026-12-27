@@ -11,6 +11,7 @@ godot --path . -- --no-touch                     # desktop with the touch contro
 ```
 
 Controls: WASD / arrows / left stick to move, J / left click / X to swing the pole, K / right click / Y for the lantern flare, Space / A to dash, E / B to interact, Esc / Start / the system back button to pause.
+A picture-based HOW TO PLAY page (one line per control, sprites for the rules) is available from the title screen and the pause menu. Touches are never treated as mouse clicks, so tapping the screen never swings the pole.
 
 ## Tests
 
@@ -54,5 +55,5 @@ All 26 effects are synthesized from scratch by `tools/make_sfx.py` (Python 3, st
 
 - `scenes/`, `scripts/` — game scenes and scripts. `scripts/game.gd` is the autoload that owns run state, saving, scene flow and the sfx pool; `scripts/district_builder.gd` turns the ASCII maps in `scripts/districts.gd` into tiles, lamps, gates, enemies and the boss; enemies live in `scripts/enemies/` with their numbers in `resources/stats/*.tres`; UI in `scenes/ui/` and `scripts/ui/`.
 - `art/`, `audio/`, `fonts/` — assets. `fonts/PressStart2P-Regular.ttf` is licensed under the OFL (see `fonts/OFL.txt`).
-- `tests/` — headless test runner and screenshot driver (excluded from the export).
+- `tests/` — headless test runner (`run_tests.gd`, with `ui_checks.gd` for the menus and touch input) and screenshot driver (excluded from the export).
 - `docs/` — map references and screenshots (excluded from the export).

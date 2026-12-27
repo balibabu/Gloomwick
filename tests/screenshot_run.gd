@@ -49,6 +49,11 @@ func _run() -> void:
 	await get_tree().process_frame
 	await wait(0.8)
 	await shot("title")
+	var title := get_tree().current_scene
+	title.get_node("Buttons/HowTo").pressed.emit()
+	await wait(0.2)
+	await shot("how_to_play_title")
+	title._how_to.close()
 	Game.new_game()
 	await wait(1.5)
 	await shot("lantern_square")
@@ -69,6 +74,9 @@ func _run() -> void:
 	await press("pause")
 	await wait(0.2)
 	await shot("pause_menu")
+	Game.main.menus._on_how_to()
+	await wait(0.2)
+	await shot("how_to_play_pause")
 	Game.main.menus.close_all()
 	await wait(0.2)
 	Game.rest(lamp)

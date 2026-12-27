@@ -1,16 +1,19 @@
 extends Control
 
 const LAMP_TEXTURE := preload("res://art/lamp.png")
+const HOW_TO_SCENE := preload("res://scenes/ui/how_to_play.tscn")
 const GLOW_MIN := 0.28
 const GLOW_MAX := 0.45
 const GLOW_PERIOD := 1.3
 
 var _busy := false
+var _how_to: Control
 
 @onready var _lamp: AnimatedSprite2D = $Lamp
 @onready var _glow: Sprite2D = $Glow
 @onready var _new_game: Button = $Buttons/NewGame
 @onready var _continue: Button = $Buttons/Continue
+@onready var _how_to_button: Button = $Buttons/HowTo
 @onready var _quit: Button = $Buttons/Quit
 
 
@@ -22,7 +25,11 @@ func _ready() -> void:
 	_continue.disabled = not SaveData.has_save()
 	_new_game.pressed.connect(_on_new_game)
 	_continue.pressed.connect(_on_continue)
+	_how_to_button.pressed.connect(_on_how_to)
 	_quit.pressed.connect(_on_quit)
+	_how_to = HOW_TO_SCENE.instantiate()
+	add_child(_how_to)
+	_how_to.closed.connect(_how_to_button.grab_focus)
 	_new_game.grab_focus()
 	var tween := create_tween().set_loops()
 	tween.tween_property(_glow, "modulate:a", GLOW_MAX, GLOW_PERIOD).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -49,3 +56,8 @@ func _on_continue() -> void:
 
 func _on_quit() -> void:
 	get_tree().quit()
+
+
+func _on_how_to() -> void:
+	Game.play_sfx("menu_select")
+	_how_to.open()

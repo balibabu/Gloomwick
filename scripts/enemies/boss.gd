@@ -56,6 +56,7 @@ func _start_animation() -> String:
 
 
 func _setup() -> void:
+	separation_radius = 28.0
 	var glow := PointLight2D.new()
 	glow.texture = preload("res://art/light.png")
 	glow.texture_scale = 0.3
@@ -63,6 +64,10 @@ func _setup() -> void:
 	glow.energy = 0.55
 	glow.position = Vector2(0, -12)
 	add_child(glow)
+
+
+func _separation_pushed() -> bool:
+	return false
 
 
 func _tick(delta: float) -> void:

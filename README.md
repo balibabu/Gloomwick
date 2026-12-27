@@ -42,10 +42,10 @@ Requirements: Godot 4.7 export templates for Android, an Android SDK, a JDK, and
 
 ```sh
 godot --headless --path . --import
-godot --headless --path . --export-release "Android" build/gloomwick.apk
+godot --headless --path . --export-release "Android" build/gloomwick-1.1.0.apk
 ```
 
-The preset builds `arm64-v8a` and `armeabi-v7a` into one APK (`build/gloomwick.apk`, package `com.gloomwick.game`, immersive mode, landscape). Verify with `aapt2 dump badging build/gloomwick.apk` and `apksigner verify build/gloomwick.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution.
+The APK filename carries the version (`build/gloomwick-<version>.apk`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Android needs a higher code to install over the old build) in `export_presets.cfg`, and update `export_path` to match. The preset builds `arm64-v8a` and `armeabi-v7a` into one APK (package `com.gloomwick.game`, immersive mode, landscape). Verify with `aapt2 dump badging build/gloomwick-1.1.0.apk` and `apksigner verify build/gloomwick-1.1.0.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution.
 
 ## Sounds
 

@@ -147,8 +147,9 @@ func _test_district_build() -> void:
 	check(path.size() > 0, "path to lamp exists")
 	check(_world.lamp_in_range(player.global_position, 20.0) == null, "lamp out of range at spawn")
 	var gardens := await build_district(2)
-	check(_world.solid.get_cell_tile_data(Vector2i(11, 1)) != null, "water is solid tile")
-	check(_world.solid.get_cell_tile_data(Vector2i(11, 1)).get_collision_polygons_count(1) == 1, "water has water collision")
+	check(_world.solid.get_cell_tile_data(Vector2i(11, 1)) == null, "water is not a y-sorted wall tile")
+	check(_world.water.get_cell_tile_data(Vector2i(11, 1)) != null and _world.water.z_index == -1 and not _world.water.y_sort_enabled, "water is drawn flat below everything that floats or stands near it")
+	check(_world.water.get_cell_tile_data(Vector2i(11, 1)).get_collision_polygons_count(1) == 1, "water has water collision")
 	check(_world.ground.get_cell_tile_data(Vector2i(12, 4)) != null, "bridge is ground")
 	check(not _world.nav.is_point_solid(Vector2i(12, 4)), "bridge walkable")
 	check(_world.nav.is_point_solid(Vector2i(11, 1)), "water blocks nav")
@@ -366,6 +367,26 @@ func _test_motes() -> void:
 	mote._chasing = true
 	await frames(3)
 	check(mote.global_position.distance_to(lamp.global_position) >= 63.0, "mote pushed out of the lit circle")
+	player.global_position = lamp.global_position
+	mote.global_position = lamp.global_position + Vector2(lamp.circle_radius + 20.0, 0)
+	mote._chasing = true
+	var inward_steps := 0
+	var settled := false
+	for i in 240:
+		await get_tree().physics_frame
+		var distance := mote.global_position.distance_to(lamp.global_position)
+		if distance < 63.0:
+			inward_steps += 1
+			continue
+		if settled and mote.velocity.dot((lamp.global_position - mote.global_position).normalized()) > 0.5:
+			inward_steps += 1
+		settled = settled or distance < lamp.circle_radius + Mote.LIT_MARGIN
+	check(settled and inward_steps == 0, "mote waits at the circle edge instead of vibrating (%d inward frames)" % inward_steps)
+	var first: Mote = _world._add_enemy(_world.MOTE_SCENE, Vector2(300, 152))
+	var second: Mote = _world._add_enemy(_world.MOTE_SCENE, Vector2(300, 152))
+	await frames(40)
+	check(first.global_position.distance_to(second.global_position) >= 19.0, "overlapping creatures push each other apart (%.1f px)" % first.global_position.distance_to(second.global_position))
+	check(_world.enemies.has(first) and _world.enemies.has(second), "spawned creatures are tracked for separation")
 
 
 func _test_hound() -> void:

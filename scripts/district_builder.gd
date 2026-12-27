@@ -27,6 +27,8 @@ var player_spawn := Vector2.ZERO
 var nav: AStarGrid2D
 var ground: TileMapLayer
 var solid: TileMapLayer
+var water: TileMapLayer
+var enemies: Array[Enemy] = []
 var _water_cells: Array[Vector2i] = []
 var _water_flip := false
 var _water_timer := 0.0
@@ -43,7 +45,12 @@ func _ready() -> void:
 	solid.name = "Solid"
 	solid.tile_set = tile_set
 	solid.y_sort_enabled = true
+	water = TileMapLayer.new()
+	water.name = "Water"
+	water.tile_set = tile_set
+	water.z_index = -1
 	add_child(ground)
+	add_child(water)
 	add_child(solid)
 
 
@@ -57,7 +64,7 @@ func _process(delta: float) -> void:
 	_water_flip = not _water_flip
 	var tile := GameTiles.WATER_B if _water_flip else GameTiles.WATER_A
 	for cell in _water_cells:
-		solid.set_cell(cell, 0, tile)
+		water.set_cell(cell, 0, tile)
 
 
 func build(district: int, lamp_id: int) -> Player:
@@ -80,13 +87,15 @@ func build(district: int, lamp_id: int) -> Player:
 
 func _clear() -> void:
 	for child in get_children():
-		if child == ground or child == solid:
+		if child == ground or child == solid or child == water:
 			continue
 		remove_child(child)
 		child.queue_free()
 	ground.clear()
+	water.clear()
 	solid.clear()
 	lamps.clear()
+	enemies.clear()
 	_water_cells.clear()
 	gate = null
 	maren = null
@@ -121,7 +130,7 @@ func _place_tiles(ch: String, cell: Vector2i, rows: PackedStringArray) -> void:
 		"D":
 			solid.set_cell(cell, 0, GameTiles.DOOR)
 		"~":
-			solid.set_cell(cell, 0, GameTiles.WATER_A)
+			water.set_cell(cell, 0, GameTiles.WATER_A)
 			_water_cells.append(cell)
 		".":
 			ground.set_cell(cell, 0, GameTiles.FLOWER if variant else GameTiles.GRASS)
@@ -192,10 +201,7 @@ func _spawn_entity(ch: String, cell: Vector2i) -> void:
 		"s":
 			_add_enemy(SNUFFER_SCENE, at)
 		"B":
-			boss = BOSS_SCENE.instantiate()
-			boss.position = at
-			boss.world = self
-			add_child(boss)
+			boss = _add_enemy(BOSS_SCENE, at)
 			boss.health_changed.connect(func(current: int, maximum: int) -> void: Game.on_boss_health(current, maximum))
 			boss.defeated.connect(Game.on_boss_died)
 		"o":
@@ -213,6 +219,8 @@ func _add_enemy(scene: PackedScene, at: Vector2) -> Enemy:
 	enemy.position = at
 	enemy.world = self
 	add_child(enemy)
+	enemies.append(enemy)
+	enemy.died.connect(func(who: Enemy) -> void: enemies.erase(who))
 	return enemy
 
 

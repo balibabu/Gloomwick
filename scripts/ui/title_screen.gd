@@ -2,12 +2,15 @@ extends Control
 
 const LAMP_TEXTURE := preload("res://art/lamp.png")
 const HOW_TO_SCENE := preload("res://scenes/ui/how_to_play.tscn")
+const CONFIRM_SCENE := preload("res://scenes/ui/confirm_dialog.tscn")
+const NEW_GAME_WARNING := "START A NEW GAME? YOUR SAVED PROGRESS WILL BE ERASED."
 const GLOW_MIN := 0.28
 const GLOW_MAX := 0.45
 const GLOW_PERIOD := 1.3
 
 var _busy := false
 var _how_to: Control
+var _confirm: Control
 
 @onready var _lamp: AnimatedSprite2D = $Lamp
 @onready var _glow: Sprite2D = $Glow
@@ -30,6 +33,10 @@ func _ready() -> void:
 	_how_to = HOW_TO_SCENE.instantiate()
 	add_child(_how_to)
 	_how_to.closed.connect(_how_to_button.grab_focus)
+	_confirm = CONFIRM_SCENE.instantiate()
+	add_child(_confirm)
+	_confirm.confirmed.connect(_start_new_game)
+	_confirm.cancelled.connect(_new_game.grab_focus)
 	_new_game.grab_focus()
 	var tween := create_tween().set_loops()
 	tween.tween_property(_glow, "modulate:a", GLOW_MAX, GLOW_PERIOD).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -39,8 +46,17 @@ func _ready() -> void:
 func _on_new_game() -> void:
 	if _busy:
 		return
-	_busy = true
 	Game.play_sfx("menu_select")
+	if SaveData.has_save():
+		_confirm.open(NEW_GAME_WARNING)
+		return
+	_start_new_game()
+
+
+func _start_new_game() -> void:
+	if _busy:
+		return
+	_busy = true
 	Game.new_game()
 
 

@@ -54,6 +54,12 @@ func _run() -> void:
 	await wait(0.2)
 	await shot("how_to_play_title")
 	title._how_to.close()
+	SaveData.save_game({"version": 1})
+	title.get_node("Buttons/NewGame").pressed.emit()
+	await wait(0.2)
+	await shot("new_game_warning")
+	title._confirm._on_no()
+	SaveData.erase()
 	Game.new_game()
 	await wait(1.5)
 	await shot("lantern_square")
@@ -111,6 +117,19 @@ func _run() -> void:
 	player.global_position = Vector2(160, 60)
 	await wait(0.4)
 	await shot("drowned_gardens")
+	var river: Vector2i = world()._water_cells[0]
+	for cell in world()._water_cells:
+		if not world().nav.is_point_solid(cell + Vector2i(0, 2)):
+			river = cell
+			break
+	for child in world().get_children():
+		if child is Mote:
+			child.global_position = Vector2(river * 16 + Vector2i(8, 8))
+			child.set_physics_process(false)
+			break
+	player.global_position = Vector2(river * 16 + Vector2i(8, 40))
+	await wait(0.5)
+	await shot("drowned_gardens_river")
 	Game.start_district(3, -1)
 	await wait(0.6)
 	player = Game.player

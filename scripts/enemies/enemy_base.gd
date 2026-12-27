@@ -21,6 +21,7 @@ var flash_timer := 0.0
 var world: DistrictBuilder
 var flash_material: ShaderMaterial
 var facing_left := false
+var separation_radius := 10.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shape: CollisionShape2D = $Shape
@@ -99,6 +100,26 @@ func _physics_process(delta: float) -> void:
 		_tick(delta)
 	move_and_slide()
 	_after_move(delta)
+	_separate()
+
+
+func _separate() -> void:
+	if world == null or dead or not _separation_pushed():
+		return
+	for other in world.enemies:
+		if other == self or not is_instance_valid(other) or other.dead:
+			continue
+		var offset := global_position - other.global_position
+		var min_distance := separation_radius + other.separation_radius
+		var distance := offset.length()
+		if distance >= min_distance:
+			continue
+		var dir := offset / distance if distance > 0.001 else Vector2.from_angle(randf() * TAU)
+		move_and_collide(dir * (min_distance - distance) * 0.5)
+
+
+func _separation_pushed() -> bool:
+	return true
 
 
 func player() -> Player:

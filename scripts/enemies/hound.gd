@@ -121,6 +121,10 @@ func _damage_multiplier() -> float:
 	return 2.0 if hstate == HState.TIRED or hstate == HState.DIZZY else 1.0
 
 
+func _separation_pushed() -> bool:
+	return hstate != HState.CHARGE
+
+
 func knock(velocity_value: Vector2, duration: float) -> void:
 	if hstate != HState.CHARGE:
 		super(velocity_value, duration)

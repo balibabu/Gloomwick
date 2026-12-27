@@ -1,6 +1,8 @@
 class_name Mote
 extends Enemy
 
+const LIT_MARGIN := 6.0
+
 var _drift_dir := Vector2.RIGHT
 var _drift_timer := 1.0
 var _chasing := false
@@ -39,16 +41,33 @@ func _tick(delta: float) -> void:
 		_wobble_time += delta
 		var dir := (target.global_position - global_position).normalized()
 		var wobble := dir.orthogonal() * sin(_wobble_time * TAU) * stats.wobble_speed
-		velocity = dir * stats.speed + wobble
+		velocity = _slide_along_lit_circles(dir * stats.speed + wobble)
 		face_direction(dir)
 	else:
 		_drift_timer -= delta
 		if _drift_timer <= 0.0:
 			_drift_timer = randf_range(stats.drift_min, stats.drift_max)
 			_drift_dir = Vector2.from_angle(randf() * TAU)
-		velocity = _drift_dir * stats.speed * 0.5
+		velocity = _slide_along_lit_circles(_drift_dir * stats.speed * 0.5)
 		face_direction(_drift_dir)
 	play_anim("float")
+
+
+func _slide_along_lit_circles(move: Vector2) -> Vector2:
+	if world == null:
+		return move
+	for lamp in world.lamps:
+		if not lamp.lit:
+			continue
+		var out := global_position - lamp.global_position
+		var distance := out.length()
+		if distance < 0.001 or distance >= lamp.circle_radius + LIT_MARGIN:
+			continue
+		var inward := -out / distance
+		var into := move.dot(inward)
+		if into > 0.0:
+			move -= inward * into
+	return move
 
 
 func _in_lit_circle() -> bool:

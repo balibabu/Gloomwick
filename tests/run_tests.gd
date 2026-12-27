@@ -598,6 +598,9 @@ func _test_full_game() -> void:
 	check(Game.player != null and Game.player.state == Player.State.IDLE, "player active in main")
 	check(main.get_node("World").lamps.size() == 1, "district built through main")
 	check(main.get_node_or_null("HUD") != null and main.get_node_or_null("Menus") != null, "hud and menus present")
+	Game.notification(NOTIFICATION_APPLICATION_PAUSED)
+	check(get_tree().paused and SaveData.has_save(), "going to the background saves and pauses")
+	main.get_node("Menus").close_all()
 	var first_player = Game.player
 	Game.embers = 9
 	Game.deaths = 0

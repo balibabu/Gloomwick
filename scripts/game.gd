@@ -118,6 +118,12 @@ func continue_game() -> bool:
 	return true
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and playing and not get_tree().paused:
+		save()
+		pause_requested.emit(true)
+
+
 func save() -> void:
 	SaveData.save_game(_save_dict())
 

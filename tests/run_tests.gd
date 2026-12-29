@@ -574,7 +574,7 @@ func _test_save_data() -> void:
 
 func teardown_main() -> void:
 	var main: Node = null
-	for i in 120:
+	for i in 60:
 		main = _find_main()
 		if main != null:
 			break

@@ -51,17 +51,29 @@ static func _test_how_to_play(t: Node) -> void:
 
 
 static func _test_title(t: Node) -> void:
+	SaveData.erase()
 	var title: Control = load("res://scenes/title.tscn").instantiate()
 	t.get_tree().root.add_child(title)
 	await t.get_tree().process_frame
-	check(t, title.get_node("Buttons/HowTo") is Button, "title offers HOW TO PLAY")
+	await t.get_tree().process_frame
+	var buttons: VBoxContainer = title.get_node("Buttons")
+	check(t, buttons.get_child(0).name == "Continue" and buttons.get_child(1).name == "NewGame", "continue sits above new game")
+	check(t, not title.get_node("Buttons/Continue").visible and title.get_node("Buttons/NewGame").has_focus(), "no save: continue hidden and new game focused")
+	check(t, buttons.get_child(2).name == "HowTo" and buttons.get_child(2) is Button, "title offers HOW TO PLAY")
+	check(t, absf(buttons.position.y + buttons.size.y / 2.0 - (title.size.y / 2.0 + 55.0)) < 0.5 and buttons.size.y < 50.0, "three buttons stay centred under the lamp (%s)" % buttons.size)
 	title.get_node("Buttons/HowTo").pressed.emit()
 	check(t, title._how_to.visible, "title button opens how to play")
 	title._how_to.close()
 	check(t, not title._how_to.visible and title.get_node("Buttons/HowTo").has_focus(), "closing returns focus to the button")
 	SaveData.save_game({"version": 1})
+	check(t, not title.has_progress(), "a save without progress does not count as progress")
+	SaveData.save_game({"version": 1, "district": 3, "lit_lamps": {"3": [0]}, "open_gates": [], "respawn_lamp": {}, "bridges": {}, "upgrades": {"deep_tank": 0}})
+	title._refresh_continue()
+	await t.get_tree().process_frame
+	check(t, title.has_progress() and title.get_node("Buttons/Continue").visible and title.get_node("Buttons/Continue").has_focus(), "progress shows continue on top and focuses it")
+	check(t, absf(buttons.position.y + buttons.size.y / 2.0 - (title.size.y / 2.0 + 55.0)) < 0.5 and buttons.size.y > 50.0, "four buttons stay centred under the lamp (%s)" % buttons.size)
 	title.get_node("Buttons/NewGame").pressed.emit()
-	check(t, title._confirm.visible and not title._busy, "new game asks before erasing a save")
+	check(t, title._confirm.visible and not title._busy, "new game asks before erasing progress")
 	title._confirm._on_no()
 	check(t, not title._confirm.visible and SaveData.has_save() and title.get_node("Buttons/NewGame").has_focus(), "cancel keeps the save")
 	title.get_node("Buttons/NewGame").pressed.emit()
@@ -70,6 +82,7 @@ static func _test_title(t: Node) -> void:
 	check(t, not title._confirm.visible and title._busy and not SaveData.has_save(), "confirming starts over and erases the save")
 	t.get_tree().root.remove_child(title)
 	title.queue_free()
+	await t.teardown_main()
 
 
 static func _test_touch_buttons(t: Node) -> void:

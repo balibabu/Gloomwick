@@ -17,6 +17,8 @@ Touch controls (Android, landscape): a fixed joystick bottom-left and four round
 
 Open gates are lit, glow, bounce a gold arrow and announce `GATE OPEN!` the first time each one opens. Walking into the boss pushes you back out of his body instead of hurting you; his slams and the soot ring still do.
 
+The title screen lists Continue above New Game, and only once the save holds progress (a district beyond the first, a lit lamp, a rest, an open gate, embers, an upgrade, a death or a minute of play); without it New Game starts straight away instead of asking to erase anything.
+
 ## Act 2: Below the Bells
 
 Felling the Gloom King in the Bell Tower no longer ends the game: his death opens the way down, and five more districts follow. Each greets you with a one-line hint as a toast, and the Shadow King waits at the end.
@@ -50,7 +52,7 @@ DISPLAY=:99 godot --path . --display-driver x11 --rendering-driver opengl3 --res
   res://tests/screenshot_run.tscn -- --out=docs/screenshots/wide --touch
 ```
 
-Reference sets live in `docs/screenshots/desktop`, `docs/screenshots/touch` and `docs/screenshots/wide` (a 20:9 phone, so a 400×180 viewport); each set has 34 shots, the last fourteen covering Act 2 (shaking and broken floor, a rock on its plate, the lit Cellar, a lowered bridge, the Toll's warning ring and first wave, the resting Shadow King). The original map pictures are in `docs/maps`.
+Reference sets live in `docs/screenshots/desktop`, `docs/screenshots/touch` and `docs/screenshots/wide` (a 20:9 phone, so a 400×180 viewport); each set has 35 shots, the second showing the title with Continue available and the last fourteen covering Act 2 (shaking and broken floor, a rock on its plate, the lit Cellar, a lowered bridge, the Toll's warning ring and first wave, the resting Shadow King). The original map pictures are in `docs/maps`.
 
 ## Android build (phone APK)
 
@@ -58,10 +60,10 @@ Requirements: Godot 4.7 export templates for Android, an Android SDK with build-
 
 ```sh
 godot --headless --path . --import
-godot --headless --path . --export-release "Android APK" build/gloomwick-1.3.0.apk
+godot --headless --path . --export-release "Android APK" build/gloomwick-1.3.1.apk
 ```
 
-The APK filename carries the version (`build/gloomwick-<version>.apk`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Android needs a higher code to install over the old build) in `export_presets.cfg`, and update `export_path` to match. Verify with `aapt2 dump badging build/gloomwick-1.3.0.apk` and `apksigner verify build/gloomwick-1.3.0.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution. The Google Play bundle comes from the separate `Android` preset (Gradle build).
+The APK filename carries the version (`build/gloomwick-<version>.apk`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Android needs a higher code to install over the old build) in `export_presets.cfg`, and update `export_path` to match. Verify with `aapt2 dump badging build/gloomwick-1.3.1.apk` and `apksigner verify build/gloomwick-1.3.1.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution. The Google Play bundle comes from the separate `Android` preset (Gradle build).
 
 ## Art
 

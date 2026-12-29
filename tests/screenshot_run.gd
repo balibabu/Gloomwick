@@ -42,6 +42,7 @@ func press(action: String) -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	SaveData.erase()
 	var placeholder := Node.new()
 	get_tree().root.add_child(placeholder)
 	get_tree().current_scene = placeholder
@@ -50,11 +51,14 @@ func _run() -> void:
 	await wait(0.8)
 	await shot("title")
 	var title := get_tree().current_scene
+	SaveData.save_game({"version": 1, "district": 3, "lit_lamps": {"0": [0, 1, 2], "1": [0, 1, 2], "2": [0, 1, 2]}, "open_gates": [0, 1], "embers": 14, "deaths": 1, "play_time": 402.0})
+	title._refresh_continue()
+	await wait(0.2)
+	await shot("title_continue")
 	title.get_node("Buttons/HowTo").pressed.emit()
 	await wait(0.2)
 	await shot("how_to_play_title")
 	title._how_to.close()
-	SaveData.save_game({"version": 1})
 	title.get_node("Buttons/NewGame").pressed.emit()
 	await wait(0.2)
 	await shot("new_game_warning")

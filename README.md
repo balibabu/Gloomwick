@@ -54,16 +54,30 @@ DISPLAY=:99 godot --path . --display-driver x11 --rendering-driver opengl3 --res
 
 Reference sets live in `docs/screenshots/desktop`, `docs/screenshots/touch` and `docs/screenshots/wide` (a 20:9 phone, so a 400×180 viewport); each set has 35 shots, the second showing the title with Continue available and the last fourteen covering Act 2 (shaking and broken floor, a rock on its plate, the lit Cellar, a lowered bridge, the Toll's warning ring and first wave, the resting Shadow King). The original map pictures are in `docs/maps`.
 
-## Android build (phone APK)
+## Android build (Google Play bundle)
 
-Requirements: Godot 4.7 export templates for Android, an Android SDK with build-tools, and a JDK. The paths are configured in Godot's editor settings. The `Android APK` preset is the plain exporter: it builds `arm64-v8a` and `armeabi-v7a` into one APK (package `com.gloomwick.game`, immersive mode, landscape), debug-signed with `~/.android/debug.keystore` (user `androiddebugkey`, password `android`, credentials in `export_presets.cfg`), so it installs straight over an earlier test build. That is the build to hand to a phone.
+The `Android` preset uses the Gradle build to produce an Android App Bundle for Google Play: package `com.balibabu.gloomwick`, label `Gloomwick`, `arm64-v8a` + `armeabi-v7a`, immersive landscape, min SDK 24 and target SDK 36. It is signed with the upload keystore `~/.android/gloomwick-release.keystore` (alias `gloomwick`, credentials in `export_presets.cfg`). Back that keystore up: every later upload to Play must be signed with it.
+
+Requirements: Godot 4.7 export templates for Android (including `android_source.zip`), an Android SDK with platform 36 and build-tools 36.1.0, JDK 17, and the keystore. The paths are configured in Godot's editor settings.
 
 ```sh
 godot --headless --path . --import
+godot --headless --path . --install-android-build-template --export-release "Android" build/gloomwick-1.1.1.aab
+```
+
+`--install-android-build-template` unpacks the Gradle project into `android/build/` (git-ignored, skipped when already installed; delete `android/` after a Godot upgrade so it is reinstalled). Verify with `jarsigner -verify build/gloomwick-1.1.1.aab` and `java -jar bundletool-all.jar dump manifest --bundle=build/gloomwick-1.1.1.aab`. For a device test of the same content, derive an APK with `java -jar bundletool-all.jar build-apks --bundle=build/gloomwick-1.1.1.aab --output=build/test.apks --ks=~/.android/debug.keystore --ks-pass=pass:android --ks-key-alias=androiddebugkey`, unzip it and install `universal.apk`.
+
+The filename carries the version (`build/gloomwick-<version>.aab`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Play needs a higher code for every upload) in `export_presets.cfg`, and update `export_path` to match. For a plain sideload APK instead of a bundle, set `gradle_build/export_format` to `0` and export to a `.apk` path.
+
+## Android build (phone APK)
+
+For a build to hand to a phone, use the second preset, `Android APK`: it skips Gradle, packages `com.gloomwick.game` (so it installs over earlier test builds), and debug-signs with `~/.android/debug.keystore` (user `androiddebugkey`, password `android`, in `export_presets.cfg`). It is about a fifth of the universal APK and needs no bundletool:
+
+```sh
 godot --headless --path . --export-release "Android APK" build/gloomwick-1.3.1.apk
 ```
 
-The APK filename carries the version (`build/gloomwick-<version>.apk`). To release a new version, bump `config/version` in `project.godot`, `version/name` and `version/code` (Android needs a higher code to install over the old build) in `export_presets.cfg`, and update `export_path` to match. Verify with `aapt2 dump badging build/gloomwick-1.3.1.apk` and `apksigner verify build/gloomwick-1.3.1.apk` from the SDK's build-tools. Drop `armeabi-v7a` in the preset to halve the file size for arm64-only distribution. The Google Play bundle comes from the separate `Android` preset (Gradle build).
+Bump `version/code`, `version/name` and `export_path` in that preset together with the `Android` one.
 
 ## Art
 
